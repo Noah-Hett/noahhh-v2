@@ -59,6 +59,10 @@ export type ProjectCover =
           derived — every entry must exist as a committed poster file,
           AVIF with a same-named .webp twin beside it (see coverWebp). */
       srcSet?: CoverVariant[];
+      /** All Projects thumbnail when it should differ from the hero.
+          Local poster (AVIF with a same-named .webp twin). Falls back to
+          the cover `src`. */
+      card?: { src: string; width: number; height: number };
     }
   // Hero video (the ONLY video on a Project page): muted looping autoplay
   // with pause + unmute controls. Poster is local and load-bearing — LCP
@@ -1258,7 +1262,165 @@ const icrs: Project = {
   ],
 };
 
-export const projects: Project[] = [icHack26, gizmophone, buskRadio, panelcal, bietub, icrs];
+// Cover is an image hero (local poster). Body images are 1600w AVIF on R2.
+const thermes: Project = {
+  slug: 'thermes',
+  title: '‘thermes’',
+  tags: [],
+  selected: false,
+  colors: { light: '#BAE72D', dark: '#454B3F' },
+  font: {
+    family: 'Redaction 35',
+    src: '/fonts/projects/thermes/Redaction_35-Regular.woff2',
+    fallback: 'Georgia, serif',
+  },
+  cover: {
+    kind: 'image',
+    src: '/posters/thermes/cover-800.avif',
+    alt: 'Sketch of a curved wearable frame wrapping around the ear of a white mannequin head, annotated with notes on thermoforming.',
+    width: 5240,
+    height: 3612,
+    srcSet: [
+      { src: '/posters/thermes/cover-800.avif', width: 800 },
+      { src: '/posters/thermes/cover-1600.avif', width: 1600 },
+      { src: '/posters/thermes/cover-2400.avif', width: 2400 },
+    ],
+    // All Projects shows the finished prototype; the page keeps the sketch hero.
+    card: { src: '/posters/thermes/card-800.avif', width: 4032, height: 3024 },
+  },
+  groups: [
+    {
+      id: 'challenge',
+      heading: 'Challenge',
+      summary:
+        'Designing the structural backbones of a wearable device mounted on the side of the head, to win Maison Voyage’s inaugural hackathon.',
+      meta: {
+        date: 'December 2026',
+        scope: 'Wearable Design + Prototyping',
+        role: 'Co-Creator',
+        collaborators: [
+          { name: 'Joseph Birch', url: 'https://www.linkedin.com/in/joseph-birch-546683278/' },
+        ],
+      },
+      blocks: [
+        {
+          kind: 'gallery',
+          caption:
+            'Set in a church, ‘Adornment Physics’ had one specific brief, a solution that affixes to a users head, and applies light pressure to an area above or in front of the ear, while being strong enough to hold 25g of added weight.',
+          images: [
+            {
+              src: 'https://media.noahhh.com/thermes/setting1-1600.avif',
+              alt: 'Hackathon tables lined with 3D printers inside an ornate, dimly lit church hall.',
+              width: 4032,
+              height: 3024,
+            },
+            {
+              src: 'https://media.noahhh.com/thermes/setting2-1600.avif',
+              alt: '3D printers on a dark wooden counter beside the church’s carved columns.',
+              width: 4032,
+              height: 3024,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'process',
+      heading: 'Process',
+      blocks: [
+        {
+          kind: 'image',
+          id: 'printedear',
+          src: 'https://media.noahhh.com/thermes/printedear-1600.avif',
+          alt: 'A hand holding a lime-green 3D printed ear with an early bent-wire prototype hooked around it.',
+          width: 2456,
+          height: 2036,
+        },
+        {
+          kind: 'text',
+          for: 'printedear',
+          body: 'Prototyping was key, provided with limited materials, the main avenue was 3d printing. We started with more freeform materials, searching for physical areas of the ear we could use to get purchase. Our initial findings were that pressure against the skull at the top and bottom of the ear, along with an internal wingtip gave a solid fit.',
+        },
+        {
+          kind: 'text',
+          for: 'moodboard',
+          body: 'Another key part of the challenge was drawing inspiration from both existing technological solutions and aesthetic and fashion accessories. These explorations informed our form in both mechanism and beauty.',
+        },
+        {
+          kind: 'image',
+          id: 'moodboard',
+          src: 'https://media.noahhh.com/thermes/moodboard-1600.avif',
+          alt: 'Moodboard of earpieces, ear cuffs, hearing devices and ear jewellery worn on models.',
+          width: 2380,
+          height: 1576,
+        },
+        {
+          kind: 'gallery',
+          caption:
+            'We intended to use thermoforming, starting with a flat printed shape, and applying heat to contour a tight fit to the head. This flat starting form meant we could explore organic, wrapped and curling form, creating an avant-garde aesthetic.',
+          images: [
+            {
+              src: 'https://media.noahhh.com/thermes/concept1-1600.avif',
+              alt: 'Concept sketch on a mannequin head: a looped band framing the ear.',
+              width: 1668,
+              height: 1896,
+            },
+            {
+              src: 'https://media.noahhh.com/thermes/concept2-1600.avif',
+              alt: 'Concept sketch on a mannequin head: a ribbed, fanned form sweeping back from the ear.',
+              width: 1668,
+              height: 1896,
+            },
+            {
+              src: 'https://media.noahhh.com/thermes/concept3-1600.avif',
+              alt: 'Concept sketch on a mannequin head: a slim curling arm wrapping over and around the ear.',
+              width: 1672,
+              height: 1896,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'outcome',
+      heading: 'Outcome',
+      blocks: [
+        {
+          kind: 'showcase',
+          image: {
+            src: 'https://media.noahhh.com/thermes/finalproto-1600.avif',
+            alt: 'Fingers holding the final white PLA prototype, a perforated curved frame that hooks over the ear.',
+            width: 4032,
+            height: 3024,
+          },
+          body: 'The final prototypes were printed in PLA, and thermoformed around the head. They were given a preload, with the ear used as a pivot, pushing out from the back of the head gave pressure at the front.',
+          strip: [
+            {
+              src: 'https://media.noahhh.com/thermes/protoonear-1600.avif',
+              alt: 'Black and white side view of a prototype worn over the ear.',
+              width: 1836,
+              height: 1276,
+            },
+            {
+              src: 'https://media.noahhh.com/thermes/protoonear2-1600.avif',
+              alt: 'Black and white view from behind of a prototype curling around the back of the ear.',
+              width: 1676,
+              height: 1272,
+            },
+            {
+              src: 'https://media.noahhh.com/thermes/proto2onear-1600.avif',
+              alt: 'Black and white side view of a second prototype hooked around the ear.',
+              width: 1696,
+              height: 1276,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const projects: Project[] = [icHack26, gizmophone, buskRadio, panelcal, bietub, icrs, thermes];
 
 export function getProject(slug: string | undefined): Project | undefined {
   const project = projects.find((p) => p.slug === slug);

@@ -46,15 +46,16 @@ function CoverMedia({
   motionOK: boolean;
 }) {
   if (cover.kind === 'image') {
+    const thumb = cover.card ?? cover;
     return (
       <picture className="pimg">
-        <source type="image/avif" srcSet={cover.src} />
+        <source type="image/avif" srcSet={thumb.src} />
         <img
-          src={coverWebp(cover.src)}
+          src={coverWebp(thumb.src)}
           alt=""
           aria-hidden="true"
-          width={cover.width}
-          height={cover.height}
+          width={thumb.width}
+          height={thumb.height}
           loading="lazy"
           decoding="async"
         />

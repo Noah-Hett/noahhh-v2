@@ -1019,6 +1019,280 @@ const GROUPS: MediaVariants[] = [
         2400
       ]
     ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/concept1-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/concept1-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/concept1-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/concept1-1600.webp",
+        1600
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/concept2-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/concept2-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/concept2-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/concept2-1600.webp",
+        1600
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/concept3-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/concept3-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/concept3-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/concept3-1600.webp",
+        1600
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/finalproto-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/finalproto-1600.avif",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/thermes/finalproto-2400.avif",
+        2400
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/finalproto-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/finalproto-1600.webp",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/thermes/finalproto-2400.webp",
+        2400
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/moodboard-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/moodboard-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/moodboard-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/moodboard-1600.webp",
+        1600
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/printedear-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/printedear-1600.avif",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/thermes/printedear-2400.avif",
+        2400
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/printedear-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/printedear-1600.webp",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/thermes/printedear-2400.webp",
+        2400
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/proto2onear-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/proto2onear-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/proto2onear-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/proto2onear-1600.webp",
+        1600
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/protoonear-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/protoonear-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/protoonear-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/protoonear-1600.webp",
+        1600
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/protoonear2-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/protoonear2-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/protoonear2-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/protoonear2-1600.webp",
+        1600
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/setting1-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/setting1-1600.avif",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/thermes/setting1-2400.avif",
+        2400
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/setting1-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/setting1-1600.webp",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/thermes/setting1-2400.webp",
+        2400
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/thermes/setting2-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/setting2-1600.avif",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/thermes/setting2-2400.avif",
+        2400
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/thermes/setting2-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/thermes/setting2-1600.webp",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/thermes/setting2-2400.webp",
+        2400
+      ]
+    ]
   }
 ];
 
