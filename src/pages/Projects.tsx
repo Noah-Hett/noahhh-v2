@@ -13,6 +13,7 @@ function titleStyle(p: Project): CSSProperties {
     fontFamily: `"${p.font.family}", ${p.font.fallback ?? 'system-ui, sans-serif'}`,
     fontFeatureSettings: 'normal',
     fontStretch: 'normal',
+    letterSpacing: p.font.letterSpacing,
   };
 }
 
@@ -45,6 +46,9 @@ function CoverMedia({
   active?: boolean;
   motionOK: boolean;
 }) {
+  if (cover.kind === 'image' && cover.cardVideo) {
+    return <DeviceVideo clip={cover.cardVideo} active={active} motionOK={motionOK} />;
+  }
   if (cover.kind === 'image') {
     const thumb = cover.card ?? cover;
     return (
@@ -76,6 +80,60 @@ function CoverMedia({
     );
   }
   return <CoverVideo cover={cover} />;
+}
+
+// Transparent device loop (image cover's cardVideo) on the Project wash.
+// Same lazy rules as CoverVideo: nothing fetched until near the viewport,
+// plays only on screen (and, in the list, only while its row is active).
+// Safari is the only browser that renders HEVC alpha and the only one that
+// claims video/quicktime, so it gets the .mov; everyone else the WebM.
+type DeviceClip = NonNullable<Extract<ProjectCover, { kind: 'image' }>['cardVideo']>;
+
+function pickDeviceSrc(clip: DeviceClip): string {
+  if (!clip.srcHevc || typeof document === 'undefined') return clip.src;
+  const probe = document.createElement('video');
+  return probe.canPlayType('video/quicktime; codecs="hvc1"') ? clip.srcHevc : clip.src;
+}
+
+function DeviceVideo({ clip, active, motionOK }: { clip: DeviceClip; active: boolean; motionOK: boolean }) {
+  // Inactive list rows and reduced motion: poster only, never the stream
+  // (same rule as CoverMedia's video covers).
+  return (
+    <span className="pw-device">
+      {motionOK && active ? (
+        <DeviceLoop clip={clip} />
+      ) : (
+        <img
+          src={clip.poster}
+          alt=""
+          aria-hidden="true"
+          width={clip.width}
+          height={clip.height}
+          loading="lazy"
+          decoding="async"
+        />
+      )}
+    </span>
+  );
+}
+
+function DeviceLoop({ clip }: { clip: DeviceClip }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [src] = useState(() => pickDeviceSrc(clip));
+  useLazyVideo(ref, src, true, clip.poster);
+  return (
+    <video
+      ref={ref}
+      width={clip.width}
+      height={clip.height}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+      tabIndex={-1}
+    />
+  );
 }
 
 // Tiles play the silent 720p card loop (a fraction of the hero file),

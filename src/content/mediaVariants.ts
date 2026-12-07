@@ -1293,6 +1293,132 @@ const GROUPS: MediaVariants[] = [
         2400
       ]
     ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/mauve/councils-1-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/mauve/councils-1-1600.avif",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/mauve/councils-1-2400.avif",
+        2400
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/mauve/councils-1-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/mauve/councils-1-1600.webp",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/mauve/councils-1-2400.webp",
+        2400
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/mauve/councils-3-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/mauve/councils-3-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/mauve/councils-3-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/mauve/councils-3-1600.webp",
+        1600
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/mauve/councils-4-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/mauve/councils-4-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/mauve/councils-4-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/mauve/councils-4-1600.webp",
+        1600
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/mauve/councils2-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/mauve/councils2-1600.avif",
+        1600
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/mauve/councils2-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/mauve/councils2-1600.webp",
+        1600
+      ]
+    ]
+  },
+  {
+    "avif": [
+      [
+        "https://media.noahhh.com/mauve/research-users-800.avif",
+        800
+      ],
+      [
+        "https://media.noahhh.com/mauve/research-users-1600.avif",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/mauve/research-users-2400.avif",
+        2400
+      ]
+    ],
+    "webp": [
+      [
+        "https://media.noahhh.com/mauve/research-users-800.webp",
+        800
+      ],
+      [
+        "https://media.noahhh.com/mauve/research-users-1600.webp",
+        1600
+      ],
+      [
+        "https://media.noahhh.com/mauve/research-users-2400.webp",
+        2400
+      ]
+    ]
   }
 ];
 

@@ -316,3 +316,30 @@
     opacity: 1;
   }
 }
+
+/* Transparent device loop (image cover cardVideo): in the gallery it
+   sits centred on the Project wash in a 4:5 tile, so a tall phone never
+   makes a 1:2 cell or floats on the neutral page. In the list preview it
+   stands alone (the row sweep is already the Project colour). */
+.pw-figure .pw-device {
+  display: block;
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--row-bg);
+}
+
+/* Absolute so the phone's own tall ratio can't stretch the 4:5 box;
+   left/right 0 + auto margins centre it. */
+.pw-figure .pw-device img,
+.pw-figure .pw-device video {
+  position: absolute;
+  inset: 6% 0;
+  margin: auto;
+  width: auto;
+  height: 88%;
+}
+
+.pw-preview .pw-device {
+  display: block;
+  height: 100%;
+}

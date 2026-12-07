@@ -23,6 +23,34 @@ export type ProjectBlock =
       image: { src: string; alt: string; width: number; height: number };
       body: string;
       strip?: { src: string; alt: string; width: number; height: number }[];
+    }
+  // Play-once body video: muted, starts when scrolled into view, stops at
+  // the end with a Replay button (no loop). `src` is VP9+alpha WebM
+  // (Chrome/Firefox), `srcHevc` an HEVC+alpha .mov for Safari, both on R2.
+  // Poster is local (/posters/<slug>/). `backdrop` is a local SVG shape
+  // drawn behind the video in the page ink colour; `body` sits beside it.
+  | {
+      kind: 'video';
+      src: string;
+      srcHevc?: string;
+      poster: string;
+      alt: string;
+      width: number;
+      height: number;
+      backdrop?: string;
+      body?: string;
+    }
+  // Live site, click-to-load: costs only a lazy local screenshot until the
+  // visitor asks for the real thing, then swaps in an iframe. Always pairs
+  // with an outlined "Open <label>" link to the same URL. Poster is a local
+  // AVIF (/posters/<slug>/, .webp twin beside each width); `srcSet` widths
+  // ascend and the first equals `poster.src`.
+  | {
+      kind: 'embed';
+      src: string;
+      title: string;
+      label: string;
+      poster: { src: string; alt: string; width: number; height: number; srcSet?: CoverVariant[] };
     };
 
 export interface ProjectColors {
@@ -37,6 +65,8 @@ export interface ProjectFont {
   /** Always local: /fonts/projects/<slug>/<Family>.<woff2|woff|otf|ttf> (never a Google URL). */
   src: string;
   fallback?: string;
+  /** Title tracking when the design calls for it, e.g. '-0.05em'. */
+  letterSpacing?: string;
 }
 
 export interface CoverVariant {
@@ -63,6 +93,11 @@ export type ProjectCover =
           Local poster (AVIF with a same-named .webp twin). Falls back to
           the cover `src`. */
       card?: { src: string; width: number; height: number };
+      /** All Projects tile as a silent loop instead (wins over `card`):
+          a transparent device recording shown on the Project wash. `src`
+          VP9+alpha WebM, `srcHevc` HEVC+alpha .mov for Safari (both R2),
+          local transparent WebP `poster`. Reduced motion shows the poster. */
+      cardVideo?: { src: string; srcHevc?: string; poster: string; width: number; height: number };
     }
   // Hero video (the ONLY video on a Project page): muted looping autoplay
   // with pause + unmute controls. Poster is local and load-bearing — LCP
@@ -1420,7 +1455,185 @@ const thermes: Project = {
   ],
 };
 
-export const projects: Project[] = [icHack26, gizmophone, buskRadio, panelcal, bietub, icrs, thermes];
+// Cover is an image hero (local poster). Body PNGs are 1600w AVIF, SVGs
+// ride as-is on R2 (competitor-map themed for the dark page). The closing
+// demo is a play-once video block: WebM + Safari HEVC on R2, poster and
+// backdrop shape local.
+const mauve: Project = {
+  slug: 'mauve',
+  title: 'mauve',
+  tags: [],
+  selected: false,
+  colors: { light: '#CD6BA1', dark: '#61304B' },
+  font: {
+    family: 'DM Sans',
+    src: '/fonts/projects/mauve/DMSans-Bold.ttf',
+    fallback: 'system-ui, sans-serif',
+    letterSpacing: '-0.05em',
+  },
+  cover: {
+    kind: 'image',
+    src: '/posters/mauve/cover-800.avif',
+    alt: 'Mauve on a laptop and a phone: a London heatmap of reported barriers beside a step-free route to the British Museum.',
+    width: 5180,
+    height: 3612,
+    srcSet: [
+      { src: '/posters/mauve/cover-800.avif', width: 800 },
+      { src: '/posters/mauve/cover-1600.avif', width: 1600 },
+      { src: '/posters/mauve/cover-2400.avif', width: 2400 },
+    ],
+    // All Projects plays the route demo; the page keeps the laptop + phone hero.
+    cardVideo: {
+      src: 'https://media.noahhh.com/mauve/route-demo-card.webm',
+      srcHevc: 'https://media.noahhh.com/mauve/route-demo-card.mov',
+      poster: '/posters/mauve/route-demo-card-poster.webp',
+      width: 540,
+      height: 1104,
+    },
+  },
+  groups: [
+    {
+      id: 'challenge',
+      heading: 'Challenge',
+      summary:
+        'Designing an app and council system to rebuild urban way-finding. Mauve brings live, personal, and accessible routes to those who need it most.',
+      meta: {
+        date: 'November 2026',
+        scope: 'App/Web Design',
+        role: 'Prototyping + Product Development',
+        collaborators: [
+          { name: 'Ruaridh Murdoch', url: 'https://www.linkedin.com/in/ruaridh-murdoch/' },
+          { name: 'Mayli Jones', url: 'https://www.linkedin.com/in/maylijones/' },
+          { name: 'Safaa Qazi', url: 'https://www.linkedin.com/in/safaaqazi/' },
+          { name: 'Chiara Foschi', url: 'https://www.linkedin.com/in/chiara-foschi-36064a245/' },
+        ],
+      },
+      blocks: [
+        {
+          kind: 'image',
+          id: 'research-users',
+          src: 'https://media.noahhh.com/mauve/research-users-1600.avif',
+          alt: 'Research map: photos of people with access needs clustered in a circle, linked by paths to councils and venues.',
+          width: 2971,
+          height: 1733,
+        },
+        {
+          kind: 'text',
+          for: 'research-users',
+          body: 'In research, we explored many perspectives, from gaining hands on feedback from those with all types of access needs, to interviews with the councils that hold the power to change how we experience streets.',
+        },
+      ],
+    },
+    {
+      id: 'process',
+      heading: 'Process',
+      blocks: [
+        {
+          kind: 'gallery',
+          caption:
+            'Our users told us 3 key things:\nPersonal - access is different for everyone\nLive - journeys can end instantly from old info\nTrustworthy - one wrong direction can break trust forever.',
+          images: [
+            {
+              src: 'https://media.noahhh.com/mauve/personal-live-trustworthy.svg',
+              alt: 'Three phone cards: Personal shows mobility profiles to customise, Live shows a fresh barrier on a map, Trustworthy shows a lift-broken report confirmed by 4 people.',
+              width: 1383,
+              height: 573,
+            },
+          ],
+        },
+        {
+          kind: 'text',
+          for: 'competitor-map',
+          body: 'Mauve targets a niche in a pretty contested market, overlapping between mapping/routing, and accessibility information providers. Though this presents exactly the unique element, no other solution is able to provide information thats personalised to you and changing as the environment does.',
+        },
+        {
+          kind: 'image',
+          id: 'competitor-map',
+          src: 'https://media.noahhh.com/mauve/competitor-map.svg',
+          alt: 'Competitor map from one-size-fits-all to personalised and static to live access information, with TfL Go, Google Maps, Wheelmap, Sociability and AccessAble placed, and mauve alone in the live, personalised gap.',
+          width: 528,
+          height: 470,
+        },
+        {
+          kind: 'image',
+          src: 'https://media.noahhh.com/mauve/how-it-works.svg',
+          alt: 'A route line threading through a street map, avoiding reported stairs, a lift outage, kerb height and construction.',
+          width: 1198,
+          height: 874,
+        },
+        {
+          kind: 'text',
+          body: 'Primarily mauve is an aggregator, pulling sources from OpenStreetMap as well as our users’ live report data. It finds the routes that fit your profile, transport mode, and the current picture of the environment.',
+        },
+      ],
+    },
+    {
+      id: 'outcome',
+      heading: 'Outcome',
+      blocks: [
+        {
+          kind: 'showcase',
+          image: {
+            src: 'https://media.noahhh.com/mauve/councils-1-1600.avif',
+            alt: 'Council dashboard for Westminster: a list of the most reported barriers beside a heatmap of reports across the borough.',
+            width: 4171,
+            height: 2712,
+          },
+          body: 'Users shouldn’t pay, so councils do. Mauve collects live data on barriers to travel, allowing councils to pinpoint and address the issues that harm the most people.',
+          strip: [
+            {
+              src: 'https://media.noahhh.com/mauve/councils2-1600.avif',
+              alt: 'Council dashboard showing barriers as individual markers on the borough map.',
+              width: 1780,
+              height: 1112,
+            },
+            {
+              src: 'https://media.noahhh.com/mauve/councils-3-1600.avif',
+              alt: 'Council insights report with headline barrier counts and a trend chart.',
+              width: 1880,
+              height: 1116,
+            },
+            {
+              src: 'https://media.noahhh.com/mauve/councils-4-1600.avif',
+              alt: 'Detail panel for a TfL lift outage beside its location on the map.',
+              width: 1784,
+              height: 1116,
+            },
+          ],
+        },
+        {
+          kind: 'video',
+          src: 'https://media.noahhh.com/mauve/route-demo.webm',
+          srcHevc: 'https://media.noahhh.com/mauve/route-demo.mov',
+          poster: '/posters/mauve/route-demo-poster.webp',
+          alt: 'Screen recording of the mauve app planning a step-free route across central London.',
+          width: 1010,
+          height: 2066,
+          backdrop: '/posters/mauve/demo-backdrop.svg',
+          body: 'The mauve app is a fully functioning prototype, built with react native.',
+        },
+        {
+          kind: 'embed',
+          src: 'https://mauve.noahhh.com',
+          title: 'Mauve council dashboard demo',
+          label: 'dashboard demo',
+          poster: {
+            src: '/posters/mauve/dashboard-800.avif',
+            alt: 'The mauve council dashboard: a list of London councils and TfL beside a map of the borough boundaries.',
+            width: 2880,
+            height: 1800,
+            srcSet: [
+              { src: '/posters/mauve/dashboard-800.avif', width: 800 },
+              { src: '/posters/mauve/dashboard-1600.avif', width: 1600 },
+            ],
+          },
+        },
+      ],
+    },
+  ],
+};
+
+export const projects: Project[] = [icHack26, gizmophone, buskRadio, panelcal, bietub, icrs, thermes, mauve];
 
 export function getProject(slug: string | undefined): Project | undefined {
   const project = projects.find((p) => p.slug === slug);

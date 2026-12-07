@@ -38,6 +38,9 @@
      dark: always a whisper above the page canvas in both modes. */
   --artwork: #ffffff;
 
+  /* Device drop shadow (Figma: 0 4 100 #000 @57%) behind phone videos. */
+  --device-shadow: rgba(0, 0, 0, 0.57);
+
   /* Hero transition band. End-to-end ramp across the band element itself —
      the site stages hero → band → WORK as separate blocks, so there is no
      Figma-style mid stop; the token only owns the colour endpoints. */

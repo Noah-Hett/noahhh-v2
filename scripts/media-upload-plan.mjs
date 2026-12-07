@@ -18,6 +18,8 @@ const TYPES = {
   '.avif': 'image/avif',
   '.webp': 'image/webp',
   '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
   '.pdf': 'application/pdf',
   '.glb': 'model/gltf-binary',
   '.svg': 'image/svg+xml',

@@ -5,6 +5,8 @@ import PairRow from './PairRow.tsx';
 import GalleryBlock from './GalleryBlock.tsx';
 import Showcase from './Showcase.tsx';
 import ProjectImage from './ProjectImage.tsx';
+import PlayOnceVideo from './PlayOnceVideo.tsx';
+import EmbedBlock from './EmbedBlock.tsx';
 
 // Stable keys from content identity (id / for / src / href) with the index
 // as a uniqueness suffix — duplicates stay unique, reorder-safe for static
@@ -23,6 +25,10 @@ function singleKey(block: ProjectBlock, index: number): string {
       return `gallery:${block.images[0]?.src ?? 'empty'}:${block.images.length}:${index}`;
     case 'showcase':
       return `showcase:${block.image.src}:${index}`;
+    case 'video':
+      return `video:${block.src}:${index}`;
+    case 'embed':
+      return `embed:${block.src}:${index}`;
   }
 }
 
@@ -62,6 +68,8 @@ export function renderItems(items: BodyItem[]): ReactNode {
           <GalleryBlock images={item.block.images} caption={item.block.caption} />
         )}
         {item.block.kind === 'showcase' && <Showcase block={item.block} />}
+        {item.block.kind === 'video' && <PlayOnceVideo block={item.block} />}
+        {item.block.kind === 'embed' && <EmbedBlock block={item.block} />}
       </li>
     ),
   );

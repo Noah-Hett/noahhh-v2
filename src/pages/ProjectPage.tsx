@@ -60,6 +60,7 @@ export default function ProjectPage() {
       <ProjectLayout
         title={project.title}
         titleFontFamily={titleStack}
+        titleLetterSpacing={project.font.letterSpacing}
         challenge={challenge}
         challengeBlocks={
           /* Challenge Blocks (when any) render under the intro row inside
