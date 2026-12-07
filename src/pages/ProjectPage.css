@@ -437,7 +437,7 @@
 
 /* Click-to-load embed: a lazy screenshot in a fixed-ratio box until
    "Explore" swaps in the live iframe, so the embedded site costs nothing
-   (and never captures page scroll) until asked for. Explore uses the
+   until asked for; once live it only takes the pointer while in use. Explore uses the
    outlined button style, page-colour fill so it reads on the screenshot;
    the open-in-new-tab link below reuses .project-pdf. */
 .project-body .embed-block {
@@ -464,6 +464,48 @@
   border: 0;
   transform: scale(var(--embed-scale, 1));
   transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.embed-frame iframe.is-active {
+  pointer-events: auto;
+}
+
+/* Shield over the live iframe while it is not in use: the wheel lands on
+   the page (so it scrolls) and a click hands the pointer to the iframe.
+   Its label only appears on hover/focus, styled like Explore. */
+.embed-shield {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.embed-shield-label {
+  font-size: var(--ui-copy);
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--surface-page);
+  border: 1px solid currentColor;
+  padding: 14px 16px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.embed-shield:hover .embed-shield-label,
+.embed-shield:focus-visible .embed-shield-label {
+  opacity: 1;
+}
+
+.embed-shield:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 .embed-explore {
