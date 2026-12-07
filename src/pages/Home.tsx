@@ -84,24 +84,24 @@ const EXPERIENCE_DOCS: { label: string; href: string }[] = [
 ];
 
 // View-more collage under WORK: a hand-picked set of finished-work photos
-// (no process graphics, renders, CAD or mockups), in display order —
-// alternate Projects so neighbouring cells differ. Entries are image srcs
-// already used on a Project page; dims and slug are looked up from the
-// manifest so they can never drift. Unknown srcs are skipped.
+// (no process graphics, renders or CAD; the Mauve hero is the one mockup),
+// in display order — alternate Projects so neighbouring cells differ, and
+// ordered so the shortest-column fill ends the columns level at both 3 and
+// 4 columns. Entries are image srcs already used on a Project page (body
+// images or an image cover); dims and slug are looked up from the manifest
+// so they can never drift. Unknown srcs are skipped.
 const COLLAGE_PICKS: string[] = [
-  'https://media.noahhh.com/ic-hack-26/in-environment-1600.avif',
   'https://media.noahhh.com/gizmophone/in-use-1600.avif',
-  'https://media.noahhh.com/busk-radio/hero-1600.avif',
-  'https://media.noahhh.com/panelcal/currentdesign-1600.avif',
-  'https://media.noahhh.com/gizmophone/detail-1600.avif',
-  'https://media.noahhh.com/busk-radio/front-bw-1600.avif',
-  'https://media.noahhh.com/ic-hack-26/tshirts-give-out-1600.avif',
-  'https://media.noahhh.com/panelcal/addtaskbutton-1600.avif',
-  'https://media.noahhh.com/bietub/in_environment-1600.avif',
-  'https://media.noahhh.com/bietub/app_aqi-1600.avif',
-  'https://media.noahhh.com/bietub/packaging2-800.avif',
-  'https://media.noahhh.com/icrs/collage-1600.avif',
   'https://media.noahhh.com/thermes/finalproto-1600.avif',
+  'https://media.noahhh.com/bietub/app_aqi-1600.avif',
+  'https://media.noahhh.com/panelcal/currentdesign-1600.avif',
+  'https://media.noahhh.com/icrs/collage-1600.avif',
+  'https://media.noahhh.com/ic-hack-26/tshirts-give-out-1600.avif',
+  'https://media.noahhh.com/gizmophone/detail-1600.avif',
+  '/posters/mauve/cover-800.avif',
+  'https://media.noahhh.com/bietub/in_environment-1600.avif',
+  'https://media.noahhh.com/ic-hack-26/in-environment-1600.avif',
+  'https://media.noahhh.com/busk-radio/hero-1600.avif',
 ];
 
 function projectImages(p: Project): ViewMoreItem[] {
@@ -109,6 +109,7 @@ function projectImages(p: Project): ViewMoreItem[] {
   const add = (img: { src: string; width: number; height: number }) => {
     out.push({ slug: p.slug, title: p.title, src: img.src, width: img.width, height: img.height });
   };
+  if (p.cover.kind === 'image') add(p.cover);
   for (const g of p.groups) {
     for (const b of g.blocks) {
       if (b.kind === 'image') add(b);
@@ -129,7 +130,8 @@ const COLLAGE_WIDTHS = [480, 720, 960];
 
 function collageThumbs(src: string): Pick<ViewMoreItem, 'srcSetAvif' | 'srcSetWebp'> {
   // 800w src = source narrower than 1600 (the optimizer's largest variant).
-  const m = src.match(/media\.noahhh\.com\/([^/]+)\/(.+)-(?:1600|800)\.avif$/);
+  // Local hero covers (/posters/<slug>/cover-800.avif) use the same naming.
+  const m = src.match(/(?:media\.noahhh\.com|^\/posters)\/([^/]+)\/(.+)-(?:1600|800)\.avif$/);
   if (!m) return {};
   const base = `/collage/${m[1]}-${m[2]}`;
   const set = (ext: string) => COLLAGE_WIDTHS.map((w) => `${base}-${w}.${ext} ${w}w`).join(', ');
@@ -156,11 +158,12 @@ function firstSentence(text: string): string {
 
 // Feature/stretch reset: Project fonts render as designed, not with the
 // body's Instrument Sans stylistic sets (see .project-title).
-function projectTitleStyle(p: { font: { family: string; fallback?: string } }): CSSProperties {
+function projectTitleStyle(p: { font: { family: string; fallback?: string; letterSpacing?: string } }): CSSProperties {
   return {
     fontFamily: `"${p.font.family}", ${p.font.fallback ?? 'system-ui, sans-serif'}`,
     fontFeatureSettings: 'normal',
     fontStretch: 'normal',
+    letterSpacing: p.font.letterSpacing,
   };
 }
 

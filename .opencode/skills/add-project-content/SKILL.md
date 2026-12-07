@@ -38,7 +38,9 @@ ProjectBlock =
   | gallery { images[]; caption? } // trailing caption, dims required
   | showcase { image; body; strip? } // outcome shape: wide visual + copy + optional strip
   | pdf { href; label }            // lifted to the fixed end-slot button
-  | model3d { src; label };        // standalone-only
+  | model3d { src; label }         // standalone-only
+  | video { src; srcHevc?; poster; alt; width; height; backdrop?; body? };
+                                   // play-once body video (see rule 7)
 ```
 
 ## Hard rules (never break these)
@@ -73,7 +75,12 @@ ProjectBlock =
    fallback), and the derived encodes (`npm run media:video`: Home card
    loops at 1080p/720p, 720p phone hero) are required, not optional — the
    full hero file on a card streams 20MB+ per visitor. Never re-encode the
-   hero mp4 itself. Body video does not exist: video lives only as cover.
+   hero mp4 itself. Body video is the `video` block only: it plays once
+   when scrolled into view, then shows Replay (no loop). `src` = VP9+alpha
+   WebM (`libvpx-vp9 -pix_fmt yuva420p`), `srcHevc` = HEVC+alpha .mov for
+   Safari (`hevc_videotoolbox -alpha_quality 0.75 -tag:v hvc1 -pix_fmt
+   bgra`), both staged in `.media-tmp/<slug>/` for R2; `poster` (first
+   frame, WebP) and any `backdrop` SVG are local in `public/posters/<slug>/`.
 8. **Staging is gitignored.** Optimize into `.media-tmp/<slug>/`, never into
    `public/` directly. Originals stay where the user put them.
 9. **Edits never clobber.** On update, print the current entry first and

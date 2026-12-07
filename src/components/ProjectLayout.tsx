@@ -14,6 +14,7 @@ import './ProjectLayout.css';
 export default function ProjectLayout({
   title,
   titleFontFamily,
+  titleLetterSpacing,
   hero,
   challenge,
   challengeBlocks,
@@ -21,6 +22,7 @@ export default function ProjectLayout({
 }: {
   title: string;
   titleFontFamily?: string;
+  titleLetterSpacing?: string;
   hero?: ReactNode;
   challenge: ChallengeGroup;
   challengeBlocks?: ReactNode;
@@ -61,7 +63,7 @@ export default function ProjectLayout({
           ← Back
         </button>
       </nav>
-      <h1 className="project-title" style={titleFontFamily ? ({ fontFamily: titleFontFamily } as CSSProperties) : undefined}>
+      <h1 className="project-title" style={titleFontFamily ? ({ fontFamily: titleFontFamily, letterSpacing: titleLetterSpacing } as CSSProperties) : undefined}>
         {title}
       </h1>
       {hero}
