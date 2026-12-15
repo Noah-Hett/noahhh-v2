@@ -1,0 +1,404 @@
+/* Shared text buttons — the ONLY two button styles on the site.
+   Workshopped in a throwaway lab (Dec 2026); see docs/adr/0006.
+
+   .btn-line  Underlined. Faint line at rest; hover rolls the label down,
+              line goes full, arrow shifts 2px. Focus = hover + 2px line.
+              Click = 2px ripple from the pointer + line pinches to 85%.
+   .btn-box   Boxed, caps. Hover swaps to filled, arrow nudges 5px.
+              Focus = hover + 2px inset ring in the page colour.
+              Click = the label rolls down once.
+
+   Markup (see components/ButtonParts.tsx):
+     <Roll text="Back" />      label that can roll; the copy is aria-hidden
+     <Arrow dir="right" />     right | left | up | out (↗ stays on the line)
+   Click effects (ripple, pinch, tick) are toggled by utils/buttonFx.ts.
+
+   Colours: line buttons use currentColor so they follow whatever they sit
+   in (page, project palette, inverted footer). Boxed buttons need a fixed
+   ink/paper pair for the swap: --btn-ink / --btn-paper, defaulting to the
+   page tokens; a context with its own palette (FeaturedCard) overrides. */
+
+:root {
+  --btn-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --btn-roll: 0.6s;
+  /* Hover intent: every hover state waits this long before it starts, so
+     a pointer passing over on its way elsewhere sets nothing off (no
+     half-started roll snapping back). Leaving has no wait, so it still
+     undoes at once. Focus and click never wait. */
+  --btn-intent: 80ms;
+}
+
+/* ---------------------------------------------------------------- Roll */
+
+/* Vertical mask only: sideways it may spill (a longer confirm label). */
+.btn-roll {
+  display: inline-block;
+  vertical-align: bottom;
+  line-height: 1.2;
+  height: 1.2em;
+  clip-path: inset(0 -1em);
+}
+
+.btn-roll-track {
+  display: block;
+  position: relative;
+  white-space: nowrap;
+  transition: transform var(--btn-roll) var(--btn-ease);
+}
+
+/* The copy waits directly above; rolling down brings it into view. */
+.btn-roll-copy {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  white-space: nowrap;
+}
+
+/* Right-anchored roll (hints at the end of a row): a longer copy such
+   as "Copied ✓" grows leftward, inside the row. */
+.btn-roll--end {
+  clip-path: inset(0 0 0 -8em);
+}
+
+.btn-roll--end .btn-roll-track {
+  text-align: right;
+}
+
+.btn-roll--end .btn-roll-copy {
+  left: auto;
+  right: 0;
+}
+
+/* --------------------------------------------------------------- Arrow */
+
+.btn-icon {
+  --dx: 1;
+  --dy: 0;
+  display: inline-block;
+  line-height: 1;
+  transition: transform var(--btn-roll) var(--btn-ease);
+}
+
+.btn-icon--left { --dx: -1; }
+.btn-icon--up { --dx: 0; --dy: -1; }
+/* ↗ moves right only, so it never lifts off the text line. */
+.btn-icon--out { --dx: 1; --dy: 0; }
+
+/* ---------------------------------------------------------- Underlined */
+
+.btn-line {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0 0 0.4em;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-line::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.25;
+  transform-origin: center;
+  transition:
+    opacity var(--btn-roll) var(--btn-ease),
+    height 0.15s ease;
+}
+
+/* Full-width row: label left, hint right (contact links). */
+.btn-line--row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.btn-line-hint {
+  opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .btn-line:hover:not(:disabled)::before {
+    opacity: 1;
+    transition-delay: var(--btn-intent);
+  }
+
+  .btn-line:hover:not(:disabled) .btn-roll:not(.btn-roll--confirm) .btn-roll-track {
+    transform: translateY(100%);
+    transition-delay: var(--btn-intent);
+  }
+
+  .btn-line:hover:not(:disabled) .btn-icon {
+    transform: translate(calc(var(--dx) * 2px), calc(var(--dy) * 2px));
+    transition-delay: var(--btn-intent);
+  }
+}
+
+/* Focus: the hover state, plus a 2px line so it reads as distinct. Drawn
+   inside the element, so reveal masks (.rv) never clip it. */
+.btn-line:focus-visible {
+  outline: none;
+}
+
+.btn-line:focus-visible::before {
+  opacity: 1;
+  height: 2px;
+}
+
+.btn-line:focus-visible .btn-roll:not(.btn-roll--confirm) .btn-roll-track {
+  transform: translateY(100%);
+}
+
+.btn-line:focus-visible .btn-icon {
+  transform: translate(calc(var(--dx) * 2px), calc(var(--dy) * 2px));
+}
+
+/* Selected (e.g. Gallery / List): line held full. */
+.btn-line.is-selected::before {
+  opacity: 1;
+}
+
+/* Confirmed (e.g. Copied ✓): the confirm roll swaps to its copy and the
+   line holds full until it rolls back. */
+.btn-line.is-confirmed::before {
+  opacity: 1;
+}
+
+.btn-line.is-confirmed .btn-roll--confirm .btn-roll-track {
+  transform: translateY(100%);
+}
+
+/* Click: a 2px line spreads from the pointer while the resting line
+   pinches in and springs back. */
+.btn-line.is-clicked::before {
+  animation: btn-pinch 0.55s var(--btn-ease);
+}
+
+.btn-ripple {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  pointer-events: none;
+  transform-origin: var(--x, 50%) 50%;
+  animation: btn-ripple 0.7s var(--btn-ease) forwards;
+}
+
+@keyframes btn-pinch {
+  0% { transform: scaleX(1); }
+  30% { transform: scaleX(0.85); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes btn-ripple {
+  0% { transform: scaleX(0); opacity: 1; }
+  60% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+.btn-line:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------- Boxed */
+
+.btn-box {
+  /* Read through local aliases so a context can set --btn-ink /
+     --btn-paper on any ancestor (declaring them here would block that). */
+  --_ink: var(--btn-ink, var(--text-primary));
+  --_paper: var(--btn-paper, var(--surface-page));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  margin: 0;
+  padding: 14px 20px;
+  font: inherit;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--_ink);
+  background: transparent;
+  border: 1px solid var(--_ink);
+  border-radius: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Over media (video, screenshots): page-colour fill at rest. */
+.btn-box--opaque {
+  background: var(--_paper);
+}
+
+@media (hover: hover) {
+  .btn-box:hover:not(:disabled) {
+    background: var(--_ink);
+    color: var(--_paper);
+    transition-delay: var(--btn-intent);
+  }
+
+  .btn-box:hover:not(:disabled) .btn-icon {
+    transform: translate(calc(var(--dx) * 5px), calc(var(--dy) * 5px));
+    transition-delay: var(--btn-intent);
+  }
+}
+
+/* Focus: the hover state plus an inset ring in the page colour — inset
+   so reveal masks never clip it. */
+.btn-box:focus-visible {
+  background: var(--_ink);
+  color: var(--_paper);
+  outline: 2px solid var(--_paper);
+  outline-offset: -6px;
+}
+
+.btn-box:focus-visible .btn-icon {
+  transform: translate(calc(var(--dx) * 5px), calc(var(--dy) * 5px));
+}
+
+/* Click: the label rolls down once (copy = same text, so it lands
+   seamlessly back where it started). */
+.btn-box.is-clicked .btn-roll:not(.btn-roll--confirm) .btn-roll-track {
+  animation: btn-tick var(--btn-roll) var(--btn-ease);
+}
+
+@keyframes btn-tick {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+/* Confirmed (e.g. Sent ✓): the confirm roll swaps to its copy. */
+.btn-box.is-confirmed .btn-roll--confirm .btn-roll-track {
+  transform: translateY(100%);
+}
+
+.btn-box:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* -------------------------------------------------------------- Choice */
+
+/* Single-choice selector (components/ChoiceGroup.tsx): text options, one
+   dot that slides to sit before the selected option. Each option keeps a
+   left padding the dot lands in. Hover rolls the label; focus adds the
+   underlined button's 2px line. */
+.choice {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 32px;
+}
+
+.btn-choice {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0.4em 14px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .btn-choice:hover .btn-roll-track {
+    transform: translateY(100%);
+    transition-delay: var(--btn-intent);
+  }
+}
+
+.btn-choice:focus-visible {
+  outline: none;
+}
+
+.btn-choice:focus-visible .btn-roll-track {
+  transform: translateY(100%);
+}
+
+.btn-choice:focus-visible::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+}
+
+/* Positioned with transform (set in JS); its own -3px centres it on the
+   point. Hidden until first measured so prerendered HTML shows no stray
+   dot at the origin. */
+.choice-dot {
+  position: absolute;
+  left: 2px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform var(--btn-roll) var(--btn-ease),
+    opacity 0.3s ease;
+}
+
+.choice-dot.is-set {
+  opacity: 1;
+}
+
+.choice-dot.instant {
+  transition: none;
+}
+
+/* ------------------------------------------------------ Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-roll-track,
+  .btn-icon,
+  .btn-line::before,
+  .btn-box,
+  .choice-dot {
+    transition: none;
+  }
+
+  /* No rolling: the label stays put on hover/focus/click; confirm still
+     swaps (instantly), since that carries information. */
+  .btn-line .btn-roll:not(.btn-roll--confirm) .btn-roll-track,
+  .btn-box .btn-roll:not(.btn-roll--confirm) .btn-roll-track,
+  .btn-choice .btn-roll-track,
+  .btn-line .btn-icon,
+  .btn-box .btn-icon {
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .btn-line.is-clicked::before {
+    animation: none;
+  }
+
+  .btn-ripple {
+    display: none;
+  }
+}

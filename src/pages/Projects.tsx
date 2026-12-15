@@ -4,6 +4,7 @@ import { coverWebp, projects, type Project, type ProjectCover } from '../content
 import { useProjectFonts } from '../components/blocks/useProjectChrome.ts';
 import { prefersReducedMotion } from '../utils/reducedMotion.ts';
 import { useLazyVideo } from '../utils/useLazyVideo.ts';
+import ChoiceGroup from '../components/ChoiceGroup.tsx';
 import './Projects.css';
 
 // Feature/stretch reset: Project fonts render as designed, not with the
@@ -172,7 +173,7 @@ function GalleryView({ motionOK }: { motionOK: boolean }) {
             <figure className="pw-figure">
               <CoverMedia cover={p.cover} motionOK={motionOK} />
               <figcaption className="pw-cap">
-                <span className="pw-cap-title" style={titleStyle(p)}>
+                <span className="pw-cap-title" style={titleStyle(p)} data-texture={p.font.texture}>
                   {p.title}
                 </span>
               </figcaption>
@@ -280,6 +281,10 @@ function ListView({ motionOK }: { motionOK: boolean }) {
 // choice persists in localStorage so coming back (refresh, back-nav,
 // header link) lands on the last-used view.
 const VIEW_KEY = 'pw-view';
+const VIEW_OPTIONS: { value: 'gallery' | 'list'; label: string }[] = [
+  { value: 'gallery', label: 'Gallery' },
+  { value: 'list', label: 'List' },
+];
 
 export default function Projects() {
   // Gallery captions render in each Project's display face (same as the
@@ -306,24 +311,13 @@ export default function Projects() {
     <main className="page page-projects pw">
       <title>All work</title>
       <h1 className="pw-sr">All projects</h1>
-      <div className="pw-toggle" role="group" aria-label="View">
-        <button
-          type="button"
-          className={view === 'gallery' ? 'is-active' : ''}
-          aria-pressed={view === 'gallery'}
-          onClick={() => pick('gallery')}
-        >
-          Gallery
-        </button>
-        <button
-          type="button"
-          className={view === 'list' ? 'is-active' : ''}
-          aria-pressed={view === 'list'}
-          onClick={() => pick('list')}
-        >
-          List
-        </button>
-      </div>
+      <ChoiceGroup
+        className="pw-toggle"
+        label="View"
+        options={VIEW_OPTIONS}
+        value={view}
+        onChange={pick}
+      />
       {view === 'gallery' ? <GalleryView motionOK={motionOK} /> : <ListView motionOK={motionOK} />}
     </main>
   );

@@ -9,6 +9,11 @@ import type { Location } from 'react-router-dom';
 import { prefersReducedMotion } from '../../utils/reducedMotion.ts';
 import { lockViewportScroll, unlockViewportScroll } from '../../utils/scrollLock.ts';
 import { getProject } from '../../content/projects.ts';
+import { consumeUAPop, PAGE_SWAP_EVENT, setNavBusy } from '../../utils/navGuard.ts';
+
+const announceSwap = (): void => {
+  window.dispatchEvent(new Event(PAGE_SWAP_EVENT));
+};
 import './PageTransition.css';
 
 // Mask-rise page transition — TS port of experiments/motion-lab/transition.js.
@@ -127,6 +132,12 @@ export default function PageTransition({ location, action, preload, children }: 
   // whether the tree is still mounted (the chain outlives unmount).
   const transLockedRef = useRef(false);
   const mountedRef = useRef(true);
+  // Bumped by every instant swap (swipe back, reduced motion). A transition
+  // already under way checks it before swapping, so it can't replace the
+  // page the instant swap put in place (e.g. a swipe back mid-cover).
+  const instantRef = useRef(0);
+  // The page a running transition is heading to (null when idle).
+  const headingToRef = useRef<Location | null>(null);
   const actionRef = useRef(action);
   actionRef.current = action;
   // Scroll positions by history-entry key, saved as each page is left.
@@ -162,7 +173,16 @@ export default function PageTransition({ location, action, preload, children }: 
   }, []);
 
   useEffect(() => {
-    if (location.key === displayRef.current.key) return;
+    if (location.key === displayRef.current.key) {
+      // Back to the page still showing, mid-transition (back button or
+      // swipe while covered): drop the queued and running swap, and the
+      // cover lifts on the page that never left.
+      if (headingToRef.current || pendingRef.current) {
+        pendingRef.current = null;
+        instantRef.current += 1;
+      }
+      return;
+    }
     // Remember where the outgoing page was before leaving it.
     positionsRef.current.set(displayRef.current.key, window.scrollY);
     // Hash-only moves land immediately. Adding a hash belongs to
@@ -173,19 +193,44 @@ export default function PageTransition({ location, action, preload, children }: 
       if (!location.hash) swapScroll(location);
       return;
     }
-    if (prefersReducedMotion()) {
+    // Swipe back / forward: the browser already animated it (navGuard.ts),
+    // so swap instantly. Same for reduced motion.
+    const uaPop = action === 'POP' && consumeUAPop();
+    if (uaPop || prefersReducedMotion()) {
+      instantRef.current += 1;
       displayRef.current = location;
       pendingRef.current = null;
       setDisplayLocation(location);
       swapScroll(location);
-      requestAnimationFrame(() => focusFirstHeading());
+      requestAnimationFrame(() => {
+        focusFirstHeading();
+        announceSwap();
+      });
       return;
     }
     pendingRef.current = location;
-    chainRef.current = chainRef.current.then(async () => {
+    // A run that throws must not break the chain or leave Back locked.
+    chainRef.current = chainRef.current
+      .then(run)
+      .catch(() => {})
+      .then(() => {
+        setNavBusy(false);
+        headingToRef.current = null;
+      });
+    async function run(): Promise<void> {
       const target = pendingRef.current;
       if (!target || target.key === displayRef.current.key) return;
       pendingRef.current = null;
+      // Already showing this page (e.g. a second history entry for it):
+      // take the new entry without another sweep.
+      if (target.pathname === displayRef.current.pathname && target.search === displayRef.current.search) {
+        displayRef.current = target;
+        setDisplayLocation(target);
+        return;
+      }
+      setNavBusy(true);
+      headingToRef.current = target;
+      const instantAtStart = instantRef.current;
 
       // Fire the chunk load as the transition starts — the cover is its budget.
       const assetsP = preload(target.pathname);
@@ -229,25 +274,34 @@ export default function PageTransition({ location, action, preload, children }: 
       // before positioning — scrolling against the outgoing (shorter)
       // document clamps to its max height, and focus must land on the new
       // heading. Still fully covered, so the extra frames are invisible.
-      displayRef.current = target;
-      setDisplayLocation(target);
+      // An instant swap landed meanwhile (the URL moved on): keep that
+      // page and just lift the cover.
+      const superseded = instantRef.current !== instantAtStart;
+      if (!superseded) {
+        displayRef.current = target;
+        setDisplayLocation(target);
+      }
       await nextFrame();
       await nextFrame();
-      swapScroll(target);
+      if (!superseded) swapScroll(target);
       focusFirstHeading();
+      announceSwap();
       setPhase('revealing');
       const exitDur = Math.round(TRANSITION_TIMING.duration * TRANSITION_TIMING.exitMult);
       await delay(exitDur + 40);
       setCover(null);
       setPhase('idle');
+      setNavBusy(false);
+      headingToRef.current = null;
+      announceSwap();
       if (transLockedRef.current) {
         transLockedRef.current = false;
         // Unmount cleanup already released our hold in that case — the
         // flag keeps the release exactly-once either way.
         if (mountedRef.current) unlockViewportScroll();
       }
-    });
-  }, [location, preload]);
+    }
+  }, [location, action, preload]);
 
   const exitDur = Math.round(TRANSITION_TIMING.duration * TRANSITION_TIMING.exitMult);
   const style = {

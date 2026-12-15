@@ -20,35 +20,16 @@
   border: 0;
 }
 
-/* Centered GALLERY / LIST toggle; active view underlined. Type copies
-   the site header links exactly (body voice, caps, no extra styling).
+/* Centered Gallery / List toggle: the shared choice group (a dot slides
+   to the selected view; components/ChoiceGroup.tsx, styles/buttons.css).
    Margins beat the .page rhythm so the toggle sits tight under the bar. */
 .pw-toggle {
-  display: flex;
   justify-content: center;
-  gap: 32px;
   margin-top: 0;
   margin-bottom: 32px;
 }
 
-.pw-toggle button {
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 4px 2px;
-  font: inherit;
-  text-transform: uppercase;
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.pw-toggle button.is-active {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.pw a:focus-visible,
-.pw button:focus-visible {
+.pw a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useIsMobile } from '../../utils/useIsMobile.ts';
+import { Arrow, Roll } from '../ButtonParts.tsx';
 import './ViewMore.css';
 
 // ViewMore — skeleton port of experiments/view-more/index.html.
@@ -194,7 +195,19 @@ export function ViewMore({ items, zoneRef, eager = false }: ViewMoreProps) {
   return (
     <>
       <div className="dock-panel" ref={panelRef}>
-        <div className="dock-grid" ref={gridRef}>
+        <div
+          className="dock-grid"
+          ref={gridRef}
+          style={
+            {
+              // See all follows the photo wave: the last photo starts at
+              // (n - 1) × 80ms; the tile starts 0.4s after it, as the wave
+              // tails off, and takes its time (1.4s) so it reads as the
+              // finale rather than one more photo.
+              '--tile-delay': `${((items.length - 1) * 0.08 + 0.4).toFixed(2)}s`,
+            } as CSSProperties
+          }
+        >
           {cols.map((col, c) => (
             <div className="dock-col" key={c}>
               {col.map(({ item, index }) => (
@@ -230,7 +243,9 @@ export function ViewMore({ items, zoneRef, eager = false }: ViewMoreProps) {
                     <span className="tile-arrow" aria-hidden="true">
                       →
                     </span>
-                    <span className="tile-label">See all</span>
+                    <span className="tile-label">
+                      <Roll text="See all" />
+                    </span>
                   </span>
                 </Link>
               )}
@@ -247,10 +262,8 @@ export function ViewMore({ items, zoneRef, eager = false }: ViewMoreProps) {
             aria-hidden={!pillVisible}
           >
             <span className="pill-inner">
-              <span>see all</span>{' '}
-              <span className="arrow" aria-hidden="true">
-                →
-              </span>
+              <Roll text="See all" />
+              <Arrow dir="right" />
             </span>
           </Link>,
           document.body,

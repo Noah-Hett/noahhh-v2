@@ -2,6 +2,13 @@ import { StrictMode, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { installButtonFx } from './utils/buttonFx.ts';
+import { installWornText } from './utils/wornText.ts';
+import { installNavGuard } from './utils/navGuard.ts';
+
+installNavGuard();
+installButtonFx();
+installWornText();
 
 const container = document.getElementById('root')!;
 

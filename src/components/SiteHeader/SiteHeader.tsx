@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { prefersReducedMotion } from '../../utils/reducedMotion.ts';
 import { useIsMobile } from '../../utils/useIsMobile.ts';
 import { useViewportScrollLock } from '../../utils/scrollLock.ts';
+import { Roll } from '../ButtonParts.tsx';
+import { isNavBusy, PAGE_SWAP_EVENT } from '../../utils/navGuard.ts';
 import './SiteHeader.css';
 
 // Mixed page + hash header: brand (home top), About + All work + Archive
@@ -23,6 +25,14 @@ export default function SiteHeader() {
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const firstOverlayLinkRef = useRef<HTMLAnchorElement>(null);
+  // Current-place marker (see "Where am I" below).
+  const navRef = useRef<HTMLElement>(null);
+  const markerRef = useRef<HTMLSpanElement>(null);
+  const overlayMarkRef = useRef<HTMLSpanElement>(null);
+  const overlayListRef = useRef<HTMLUListElement>(null);
+  const brandRef = useRef<HTMLAnchorElement>(null);
+  const workRef = useRef<HTMLAnchorElement>(null);
+  const contactRef = useRef<HTMLAnchorElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -230,6 +240,116 @@ export default function SiteHeader() {
     };
   }, [location.pathname]);
 
+
+  // Where am I: one marker line under the current page / section, sliding
+  // between links when it changes (styles in SiteHeader.css .nav-marker).
+  //   - #contact scrolled into view (Home, Project pages) → Contact
+  //   - /projects, /project/* → All work
+  //   - / → noahhh
+  //   - anything else (404) → no marker
+  // Re-checked on scroll (rAF-throttled) and when the transition swaps the
+  // new page in. Mid-transition the outgoing page is still rendered under
+  // the cover, so its #contact is ignored and the URL alone decides: the
+  // marker moves to the destination while covered.
+  type Place = 'brand' | 'work' | 'contact' | null;
+  const [place, setPlace] = useState<Place>(null);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const contact = document.getElementById('contact');
+      const path = window.location.pathname;
+      let next: Place = null;
+      if (!isNavBusy() && contact && contact.getBoundingClientRect().top < window.innerHeight * 0.6) next = 'contact';
+      else if (path === '/') next = 'brand';
+      else if (path === '/projects' || path.startsWith('/project/')) next = 'work';
+      setPlace(next);
+    };
+    const request = () => {
+      if (raf === 0) raf = requestAnimationFrame(check);
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    window.addEventListener(PAGE_SWAP_EVENT, request);
+    request();
+    return () => {
+      window.removeEventListener('scroll', request);
+      window.removeEventListener('resize', request);
+      window.removeEventListener(PAGE_SWAP_EVENT, request);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [location.pathname]);
+
+  // Position the marker under the current link's label. The first
+  // placement (and any while it's hidden) snaps; later moves slide.
+  const markerShownRef = useRef(false);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const marker = markerRef.current;
+    if (!nav || !marker) return;
+    const target = place === 'brand' ? brandRef.current : place === 'work' ? workRef.current : place === 'contact' ? contactRef.current : null;
+    const measure = () => {
+      // A hidden link (Contact on mobile) has no box: drop the marker.
+      if (!target || target.offsetParent === null) {
+        marker.classList.add('off');
+        markerShownRef.current = false;
+        return;
+      }
+      // Layout offsets, not getBoundingClientRect: the links slide up out
+      // of their masks while the bar hides (a transform), and a place
+      // change mid-hide (e.g. Contact's smooth scroll) must not bake that
+      // slide into the marker. offset* ignore transforms. The link is the
+      // label's offsetParent (position: relative), .site-nav the link's.
+      const label = target.querySelector<HTMLElement>('.btn-roll');
+      const snap = !markerShownRef.current;
+      if (snap) marker.classList.add('instant');
+      marker.style.left = `${target.offsetLeft + (label?.offsetLeft ?? 0)}px`;
+      marker.style.width = `${label?.offsetWidth ?? target.offsetWidth}px`;
+      // Same line the hover state draws: 3px above the pill's bottom edge.
+      marker.style.top = `${target.offsetTop + target.offsetHeight - 4}px`;
+      marker.classList.remove('off');
+      if (snap) {
+        void marker.offsetWidth;
+        marker.classList.remove('instant');
+      }
+      markerShownRef.current = true;
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(nav);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => ro?.disconnect();
+  }, [place, isMobile]);
+
+  // Same marker inside the mobile menu: a 2px line under the current
+  // link's label. Layout offsets again (the links rise in on a transform).
+  // The menu stays laid out while closed (visibility hidden), so it can be
+  // measured before it opens; it only appears once the links have risen.
+  useLayoutEffect(() => {
+    const list = overlayListRef.current;
+    const mark = overlayMarkRef.current;
+    if (!list || !mark) return;
+    const measure = () => {
+      const a = place ? list.querySelector<HTMLElement>(`a[data-place="${place}"]`) : null;
+      const label = a?.querySelector<HTMLElement>('.btn-roll');
+      if (!a || !label) {
+        mark.classList.add('off');
+        return;
+      }
+      mark.style.left = `${a.offsetLeft + label.offsetLeft}px`;
+      mark.style.width = `${label.offsetWidth}px`;
+      mark.style.top = `${a.offsetTop + label.offsetTop + label.offsetHeight + 2}px`;
+      mark.classList.remove('off');
+    };
+    measure();
+    // Re-measure when the menu's type resizes (rotation: the links are 12vw).
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(list);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => ro?.disconnect();
+  }, [place, isMobile, open]);
+
   const closeMenu = () => {
     setOpen(false);
   };
@@ -277,16 +397,22 @@ export default function SiteHeader() {
       ref={headerRef}
       className={`site-header${open ? ' menu-open' : ''}${loadPlay ? ' load-play' : ''}${away ? ' away' : ''}${onWash ? ' on-wash' : ''}`}
     >
-      <nav className="site-nav" aria-label="Primary">
+      <nav ref={navRef} className="site-nav" aria-label="Primary">
         <ul className="site-nav-list">
           <li className="nav-mask nav-d1 brand">
-            <NavLink to="/" onClick={onBrand}>noahhh</NavLink>
+            <NavLink ref={brandRef} to="/" onClick={onBrand}>
+              <Roll text="noahhh" copy="HOME" />
+            </NavLink>
           </li>
           <li className="nav-mask nav-d2">
-            <NavLink to="/projects">All work</NavLink>
+            <NavLink ref={workRef} to="/projects">
+              <Roll text="All work" />
+            </NavLink>
           </li>
           <li className="nav-mask hide-mobile nav-d3">
-            <a href="/#contact" onClick={onContact}>Contact</a>
+            <a ref={contactRef} href="/#contact" onClick={onContact} aria-current={place === 'contact' ? 'location' : undefined}>
+              <Roll text="Contact" />
+            </a>
           </li>
           <li className="nav-mask nav-toggle-item nav-d6">
             <button
@@ -305,6 +431,10 @@ export default function SiteHeader() {
             </button>
           </li>
         </ul>
+        {/* Classes beyond nav-marker (off / instant) are toggled directly in
+            the layout effect above; the className prop never changes, so
+            React leaves them alone. Zero width until first measured. */}
+        <span ref={markerRef} className="nav-marker" aria-hidden="true" />
       </nav>
       {/* Mobile-only: desktop/tablet never mount this (no DOM cost, no
           duplicate hrefs). `inert` alone hides it from AT/focus while
@@ -312,17 +442,26 @@ export default function SiteHeader() {
           stays mounted while isMobile is true. */}
       {isMobile && (
         <nav id="mobile-menu" className="mobile-overlay" aria-label="Mobile" inert={!open}>
-          <ul className="overlay-list">
+          <ul ref={overlayListRef} className="overlay-list">
             <li className="overlay-mask od-1 brand">
-              <NavLink ref={firstOverlayLinkRef} to="/" onClick={onBrand}>noahhh</NavLink>
+              <NavLink ref={firstOverlayLinkRef} to="/" onClick={onBrand} data-place="brand">
+                <Roll text="noahhh" copy="HOME" />
+              </NavLink>
             </li>
             <li className="overlay-mask od-2">
-              <NavLink to="/projects" onClick={closeMenu}>All work</NavLink>
+              <NavLink to="/projects" onClick={closeMenu} data-place="work">
+                <Roll text="All work" />
+              </NavLink>
             </li>
             <li className="overlay-mask od-3">
-              <a href="/#contact" onClick={onContact}>Contact</a>
+              <a href="/#contact" onClick={onContact} data-place="contact" aria-current={place === 'contact' ? 'location' : undefined}>
+                <Roll text="Contact" />
+              </a>
             </li>
           </ul>
+          {/* Positioned against the overlay (fixed, so the links' offset
+              parent too). off is toggled in the effect above. */}
+          <span ref={overlayMarkRef} className="overlay-marker off" aria-hidden="true" />
         </nav>
       )}
     </header>

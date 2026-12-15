@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ProjectCover } from '../../content/projects.ts';
 import { prefersReducedMotion } from '../../utils/reducedMotion.ts';
 import { useWideViewport } from '../../utils/useLazyVideo.ts';
+import { Roll } from '../ButtonParts.tsx';
 
 type VideoCover = Extract<ProjectCover, { kind: 'video' }>;
 
@@ -57,21 +58,21 @@ export default function HeroVideo({ cover }: { cover: VideoCover }) {
       <figcaption className="project-hero-controls">
         <button
           type="button"
-          className="project-end-link"
+          className="btn-line"
           onClick={togglePaused}
           aria-pressed={!paused}
           aria-label={paused ? 'Play video' : 'Pause video'}
         >
-          {paused ? 'Play' : 'Pause'}
+          <Roll text={paused ? 'Play' : 'Pause'} />
         </button>
         <button
           type="button"
-          className="project-end-link"
+          className="btn-line"
           onClick={toggleMuted}
           aria-pressed={!muted}
           aria-label={muted ? 'Unmute video' : 'Mute video'}
         >
-          {muted ? 'Unmute' : 'Mute'}
+          <Roll text={muted ? 'Unmute' : 'Mute'} />
         </button>
       </figcaption>
     </figure>

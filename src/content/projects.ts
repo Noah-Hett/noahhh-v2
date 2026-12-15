@@ -67,6 +67,9 @@ export interface ProjectFont {
   fallback?: string;
   /** Title tracking when the design calls for it, e.g. '-0.05em'. */
   letterSpacing?: string;
+  /** Title texture to match a textured wordmark. 'worn': roughened, inky
+      edges (utils/wornText.ts). */
+  texture?: 'worn';
 }
 
 export interface CoverVariant {
@@ -545,6 +548,8 @@ const icHack26: Project = {
     family: 'Junicode',
     src: '/fonts/projects/ic-hack-26/Junicode-Bold.ttf',
     fallback: 'Georgia, serif',
+    // The wordmark's worn texture (see the fonts graphic).
+    texture: 'worn',
   },
   cover: {
     kind: 'image',

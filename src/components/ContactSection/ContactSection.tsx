@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type MouseEvent } from 'react';
 import { useInView } from '../ExperienceDiagram/useInView.ts';
+import { Arrow, Roll } from '../ButtonParts.tsx';
 import './ContactSection.css';
 
 // Reusable contact section — Home + the ProjectLayout end prompt share it.
@@ -109,41 +110,47 @@ export default function ContactSection({
         <ul className="contact-links contact-links--text" aria-label="Social links">
           <li className="rv rv-d1">
             <span className="rv-inner">
-            <a href={contact.linkedinUrl} target="_blank" rel="noreferrer">
-              <span className="contact-link-label">LinkedIn</span>
-              <span className="contact-link-hint" aria-hidden="true">↗</span>
+            <a className="btn-line btn-line--row" href={contact.linkedinUrl} target="_blank" rel="noreferrer">
+              <Roll text="LinkedIn" />
+              <span className="btn-line-hint">
+                <Arrow dir="out" />
+              </span>
             </a>
             </span>
           </li>
           <li className="rv rv-d2">
             <span className="rv-inner">
-            <a href={contact.instagramUrl} target="_blank" rel="noreferrer">
-              <span className="contact-link-label">Instagram</span>
-              <span className="contact-link-hint" aria-hidden="true">↗</span>
+            <a className="btn-line btn-line--row" href={contact.instagramUrl} target="_blank" rel="noreferrer">
+              <Roll text="Instagram" />
+              <span className="btn-line-hint">
+                <Arrow dir="out" />
+              </span>
             </a>
             </span>
           </li>
           <li className="rv rv-d3">
             <span className="rv-inner">
             <a
+              className={`btn-line btn-line--row${copied ? ' is-confirmed' : ''}`}
               href={`mailto:${contact.email}`}
               onClick={(e) => void onMailActivate(e)}
-              aria-live="polite"
             >
-              <span className="contact-link-label">Email</span>
-              <span className="contact-link-hint" aria-hidden="true">
-                {/* Desktop copies, mobile opens the mail app (isMobileMail) —
-                    the hint swaps with the same breakpoint in CSS. */}
-                {copied ? (
-                  'Copied ✓'
-                ) : (
-                  <>
-                    <span className="hint-copy">Copy</span>
-                    <span className="hint-open">↗</span>
-                  </>
-                )}
+              <Roll text="Email" />
+              {/* Desktop copies, mobile opens the mail app (isMobileMail) —
+                  the hint swaps with the same breakpoint in CSS. The copy
+                  hint rolls down to "Copied ✓" (confirm roll) and back. */}
+              <span className="btn-line-hint" aria-hidden="true">
+                <span className="hint-copy">
+                  <Roll text="Copy" copy="Copied ✓" confirm end />
+                </span>
+                <span className="hint-open">
+                  <Arrow dir="out" />
+                </span>
               </span>
             </a>
+            <span className="sr-only" aria-live="polite">
+              {copied ? 'Email address copied' : ''}
+            </span>
             </span>
           </li>
         </ul>
@@ -202,16 +209,20 @@ export default function ContactSection({
           {/* Send only exists once the form is sendable (v1 did this too) —
               no dead button eating vertical room at rest. Right-aligned,
               clear of the fields. */}
-          {isFormValid && (
-            <button className="contact-submit" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Sending…' : 'Send message'}
+          {/* Stays up through the success beat so "Sent ✓" can roll in on
+              the button itself (the form has just been cleared). */}
+          {(isFormValid || submitStatus === 'success') && (
+            <button
+              className={`contact-submit btn-box${submitStatus === 'success' ? ' is-confirmed' : ''}`}
+              type="submit"
+              disabled={isSubmitting}
+            >
+              <Roll text={isSubmitting ? 'Sending…' : 'Send message'} copy="Sent ✓" confirm />
             </button>
           )}
-          {submitStatus === 'success' && (
-            <p className="contact-status contact-status--success" role="status">
-              Message sent ✓
-            </p>
-          )}
+          <p className="sr-only" role="status">
+            {submitStatus === 'success' ? 'Message sent' : ''}
+          </p>
           {submitStatus === 'error' && (
             <p className="contact-status contact-status--error" role="alert">
               Failed to send — please try again or email{' '}

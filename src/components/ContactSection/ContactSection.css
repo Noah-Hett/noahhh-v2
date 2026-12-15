@@ -3,7 +3,7 @@
    Desktop: 50/50 split — links left (bottom-aligned with the form),
    form right with name/email side-by-side over a full-width
    message box. Mobile (≤600px): one column in DOM order — display
-   heading, the link rows, then the form with muted labels.
+   heading, the link rows, then the form.
    Fit budget: section + SiteFooter must share one viewport. Footer is
    40vh desktop / 30vh mobile, so this section stays compact — slim
    padding, tight gaps, 4-row message box. */
@@ -64,38 +64,13 @@
 }
 
 /* Desktop text links, bottom-aligned with the form block. Tracks the
-   form's bottom edge automatically (including when Send appears). */
+   form's bottom edge automatically (including when Send appears). Each
+   link is a full-width underlined row (.btn-line--row, styles/buttons.css). */
 .contact-links--text {
   display: grid;
   gap: 12px;
   align-content: start;
   align-self: end;
-}
-
-.contact-links--text a {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  color: inherit;
-  text-decoration: none;
-  border-bottom: 1px solid #d4d4d4;
-  padding-bottom: 8px;
-}
-
-.contact-links--text a:hover .contact-link-label {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.contact-links--text a:focus-visible {
-  outline: 2px solid #737373;
-  outline-offset: 4px;
-}
-
-.contact-link-hint {
-  color: #737373;
-  white-space: nowrap;
 }
 
 /* Email hint: "Copy" where the click copies, ↗ where it opens the mail
@@ -122,6 +97,14 @@
   overflow: hidden;
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
+}
+
+/* The link rows end flush with the mask, so the ↗'s 2px hover nudge
+   would be clipped: give the mask 4px of room on the right and take it
+   back with a negative margin, so the row and its line keep their width. */
+.contact .contact-links .rv {
+  padding-right: 4px;
+  margin-right: -4px;
 }
 
 .contact .rv-inner {
@@ -171,19 +154,21 @@
 
 .contact-field label {
   font: inherit;
-  color: inherit;
+  /* Muted at every width, so the typed text leads. */
+  color: var(--text-muted);
 }
 
 /* Clean skin: no boxed web-default inputs — transparent fields with a
-   single underline hairline, focus darkens the line (border-color swap
-   only, so focus never shifts layout by a pixel). */
+   single underline hairline, the same faint line as .btn-line (25% of the
+   text colour, so it follows project palettes); focus darkens it
+   (border-color swap only, so focus never shifts layout by a pixel). */
 .contact-field input,
 .contact-field textarea {
   font: inherit;
   color: inherit;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid #d4d4d4;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 0;
   padding: 8px 0;
   width: 100%;
@@ -194,7 +179,7 @@
 
 .contact-field input::placeholder,
 .contact-field textarea::placeholder {
-  color: #a3a3a3;
+  color: color-mix(in srgb, currentColor 45%, transparent);
 }
 
 .contact-field input:focus,
@@ -209,24 +194,9 @@
   border-bottom-color: var(--text-primary);
 }
 
+/* Send: the shared boxed button, right-aligned clear of the fields. */
 .contact-submit {
   justify-self: end;
-  font: inherit;
-  color: var(--surface-page);
-  background: var(--text-primary);
-  border: 0;
-  padding: 10px 24px;
-  cursor: pointer;
-}
-
-.contact-submit:focus-visible {
-  outline: 2px solid #737373;
-  outline-offset: 4px;
-}
-
-.contact-submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .contact-status {
@@ -265,7 +235,7 @@
     gap: clamp(20px, 4svh, 36px);
   }
 
-  /* One row of three, same underline + hint language as desktop. */
+  /* One row of three, same underline + hint rows as desktop. */
   .contact-links--text {
     align-self: start;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -274,10 +244,6 @@
 
   .contact-form {
     gap: 16px;
-  }
-
-  .contact-field label {
-    color: var(--text-muted);
   }
 
   /* 2 lines instead of the 4-row default — the box scrolls if needed. */
@@ -289,11 +255,6 @@
 @media (prefers-reduced-motion: reduce) {
   .contact .rv-inner {
     transform: none;
-    transition: none;
-  }
-
-  .contact-links a,
-  .contact-submit {
     transition: none;
   }
 }

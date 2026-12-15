@@ -250,11 +250,13 @@
 }
 
 /* WORK: full-bleed surface-wash block (heading + 3 Selected bands).
-   Gutters match .page. */
+   Gutters match .page. The collage closes the band, so the bottom
+   padding equals the side gutter: the See all tile sits in an even
+   frame (set again per breakpoint below). */
 .work {
   width: 100vw;
   margin: 0 0 0 calc(50% - 50vw);
-  padding: clamp(72px, 4.762vw, 110px) var(--gutter);
+  padding: clamp(72px, 4.762vw, 110px) var(--gutter) var(--gutter);
   background: var(--surface-wash);
 }
 
@@ -294,10 +296,9 @@
   min-height: 100vh;
 }
 
-/* Work → experience gets extra air so the grey (#f5f5f5) → white
-   background handoff reads as its own beat: empty grey below the dock
-   (via .work bottom padding above) + a deep white pause before the
-   experience heading. Targets only that junction — later sections keep
+/* Work → experience gets extra air so the band → page background
+   handoff reads as its own beat: a deep pause before the experience
+   heading. Targets only that junction — later sections keep
    the base rhythm. */
 .home > .shrink-reveal + .home-section {
   padding-top: clamp(120px, 16vh, 200px);
@@ -391,8 +392,8 @@
   margin-top: 1em;
 }
 
-/* CV + portfolio: two equal outlined buttons splitting the copy column,
-   held well clear of the skills strip so they read as their own row. */
+/* CV + portfolio: two equal boxed buttons (.btn-box) splitting the copy
+   column, held well clear of the skills strip so they read as their own row. */
 .exp-docs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -404,29 +405,7 @@
 
 .exp-docs a {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
-  color: inherit;
-  text-decoration: none;
-  text-transform: uppercase;
-  border: 1px solid currentColor;
-  padding: 14px 16px;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.exp-docs a::after {
-  content: '↗';
-}
-
-.exp-docs a:hover {
-  background: var(--text-primary);
-  color: var(--surface-page);
-}
-
-.exp-docs a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+  width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -473,7 +452,14 @@
     width: 100%;
   }
 
+  /* The block spans the full width so the skills strip and CV /
+     Portfolio buttons line up with the diagram's edges; only the
+     paragraphs keep a readable line length. */
   .exp-copy {
+    max-width: none;
+  }
+
+  .exp-copy p {
     max-width: 40rem;
   }
 }
@@ -487,6 +473,10 @@
   .home-section {
     padding-left: 47px;
     padding-right: 47px;
+  }
+
+  .work {
+    padding-bottom: 47px;
   }
 
   .hero {
@@ -544,6 +534,10 @@
   .home-section {
     padding-left: 20px;
     padding-right: 20px;
+  }
+
+  .work {
+    padding-bottom: 20px;
   }
 
   .hero {

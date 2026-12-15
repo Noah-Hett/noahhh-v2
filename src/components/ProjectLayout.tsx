@@ -1,10 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import type { CSSProperties, ReactNode } from 'react';
 import ContactSection from './ContactSection/ContactSection.tsx';
+import { Arrow, Roll } from './ButtonParts.tsx';
 import type { ChallengeGroup } from '../content/projects.ts';
 import { collaboratorInitials } from '../content/projects.ts';
 import { prefersReducedMotion } from '../utils/reducedMotion.ts';
 import './ProjectLayout.css';
+import { claimBack } from '../utils/navGuard.ts';
 
 // Shared shell around every Project page (see CONTEXT.md: ProjectLayout).
 // Title, meta row, back-nav, and end prompt stay consistent;
@@ -14,6 +16,7 @@ import './ProjectLayout.css';
 export default function ProjectLayout({
   title,
   titleFontFamily,
+  titleTexture,
   titleLetterSpacing,
   hero,
   challenge,
@@ -22,6 +25,8 @@ export default function ProjectLayout({
 }: {
   title: string;
   titleFontFamily?: string;
+  /** ProjectFont.texture: drawn by utils/wornText.ts. */
+  titleTexture?: string;
   titleLetterSpacing?: string;
   hero?: ReactNode;
   challenge: ChallengeGroup;
@@ -32,7 +37,9 @@ export default function ProjectLayout({
   const { summary, meta } = challenge;
 
   // History back; direct landings (no history) fall back to All work.
+  // A repeat tap while the page is already leaving is ignored.
   const goBack = (): void => {
+    if (!claimBack()) return;
     if (typeof window !== 'undefined' && window.history.length > 1) {
       navigate(-1);
     } else {
@@ -58,12 +65,16 @@ export default function ProjectLayout({
 
   return (
     <article className="project-layout">
-      <nav aria-label="Back">
-        <button type="button" className="project-end-link" onClick={goBack}>
-          ← Back
+      {/* Wide screens: Back sits at the left edge of the title's row, clear
+          of the header and always on the first screen. Phones: it drops
+          under the hero (CSS order), where the title fills the width. */}
+      <nav className="project-back" aria-label="Back">
+        <button type="button" className="btn-line" onClick={goBack}>
+          <Arrow dir="left" />
+          <Roll text="Back" />
         </button>
       </nav>
-      <h1 className="project-title" style={titleFontFamily ? ({ fontFamily: titleFontFamily, letterSpacing: titleLetterSpacing } as CSSProperties) : undefined}>
+      <h1 className="project-title" data-texture={titleTexture} style={titleFontFamily ? ({ fontFamily: titleFontFamily, letterSpacing: titleLetterSpacing } as CSSProperties) : undefined}>
         {title}
       </h1>
       {hero}
@@ -93,11 +104,15 @@ export default function ProjectLayout({
             <dt>Collaborators</dt>
             <dd>
               <ul className="project-collabs">
+                {/* "Me" leads the row so it reads as the project team (the
+                    Collaborators label is screen-reader only). Plain text:
+                    it isn't a link. */}
+                <li>Me</li>
                 {meta.collaborators.map((c) => (
                   <li key={c.name} title={c.name}>
                     {c.url ? (
-                      <a href={c.url} target="_blank" rel="noreferrer">
-                        {collaboratorInitials(c)}
+                      <a className="btn-line" href={c.url} target="_blank" rel="noreferrer">
+                        <Roll text={collaboratorInitials(c)} />
                         <span className="visually-hidden">{c.name} (opens in new tab) ↗</span>
                       </a>
                     ) : (
@@ -118,11 +133,13 @@ export default function ProjectLayout({
         {children}
       </div>
       <nav className="project-end-nav" aria-label="Page">
-        <button type="button" className="project-end-link" onClick={goBack}>
-          ← Back
+        <button type="button" className="btn-line" onClick={goBack}>
+          <Arrow dir="left" />
+          <Roll text="Back" />
         </button>
-        <button type="button" className="project-end-link" onClick={toTop}>
-          Back to top ↑
+        <button type="button" className="btn-line" onClick={toTop}>
+          <Roll text="Back to top" />
+          <Arrow dir="up" />
         </button>
       </nav>
       {/* End prompt: shared contact section closes every Project page. */}

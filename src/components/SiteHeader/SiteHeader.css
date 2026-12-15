@@ -42,16 +42,103 @@
 }
 
 .site-nav-list a {
+  position: relative;
   color: inherit;
+  text-decoration: none;
   /* plain rectangle under the text so each link floats readable over
-     scrolled content — unstyled placeholder until style handoff */
+     scrolled content */
   background: var(--nav-pill);
   padding: 4px 10px;
 }
 
+/* Link states, in the underlined button's language (styles/buttons.css):
+   hover rolls the label down and shows a faint line; focus shows a full
+   2px line + the roll. The line sits inside the pill (3px above its
+   bottom edge), so it reads over scrolled content; the current-place
+   marker below draws on exactly the same line. */
+.site-nav-list a::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 3px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  transition:
+    opacity var(--btn-roll) var(--btn-ease),
+    height 0.15s ease;
+}
+
+@media (hover: hover) {
+  .site-nav-list a:hover::after {
+    opacity: 0.35;
+    transition-delay: var(--btn-intent);
+  }
+
+  .site-nav-list a:hover .btn-roll-track {
+    transform: translateY(100%);
+    transition-delay: var(--btn-intent);
+  }
+}
+
 .site-nav-list a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
+  outline: none;
+}
+
+.site-nav-list a:focus-visible::after {
+  opacity: 1;
+  height: 2px;
+}
+
+.site-nav-list a:focus-visible .btn-roll-track {
+  transform: translateY(100%);
+}
+
+/* Current-place marker (S1): one line that slides to the current page or
+   section (position set in SiteHeader.tsx). Fades with the bar when it
+   hides on scroll, sits out the load cascade and the open mobile menu. */
+.nav-marker {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 1px;
+  background: currentColor;
+  pointer-events: none;
+  transition:
+    left var(--btn-roll) var(--btn-ease),
+    width var(--btn-roll) var(--btn-ease),
+    top var(--btn-roll) var(--btn-ease),
+    opacity 0.3s ease;
+}
+
+.nav-marker.instant {
+  transition: none;
+}
+
+.nav-marker.off,
+.site-header.away .nav-marker,
+.site-header.load-play .nav-marker,
+.site-header.menu-open .nav-marker {
+  opacity: 0;
+}
+
+/* Back from hiding: wait for the links to slide back in first. */
+.site-header:not(.away) .nav-marker:not(.off) {
+  transition-delay: 0s, 0s, 0s, 0.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-marker,
+  .site-nav-list a::after {
+    transition: none;
+  }
+
+  .site-nav-list a .btn-roll-track {
+    transform: none !important;
+  }
 }
 
 /* Menu links render caps (visual only — source copy untouched).
@@ -246,7 +333,7 @@
   width: 18px;
   height: 2px;
   background: currentColor;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--btn-roll) var(--btn-ease);
 }
 
 .menu-toggle[aria-expanded='true'] .burger-line:first-child {
@@ -359,13 +446,23 @@
       visibility 0s 0s;
   }
 
+  /* O5: big sentence-case links; the header's line marks the current
+     page (.overlay-marker). Labels roll on press/hover like every text
+     button. */
   .overlay-list {
     list-style: none;
     margin: 0;
     padding: 140px 20px 40px;
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 6px;
+    font-size: clamp(2.5rem, 12vw, 3.5rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .overlay-list li:not(.brand) a {
+    text-transform: none;
   }
 
   .overlay-mask {
@@ -379,17 +476,56 @@
   /* Ink colour, never UA link blue/visited purple (the bar links get
      the same from .site-nav-list a). */
   .overlay-mask > a {
+    position: relative;
     display: inline-block;
     color: inherit;
-    background: var(--surface-page);
-    padding: 4px 10px;
+    text-decoration: none;
+    padding: 0 0 6px;
     transform: translateY(-120%);
     transition: transform 0.32s cubic-bezier(0.55, 0.06, 0.68, 0.19);
   }
 
   .overlay-mask > a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
+    outline: none;
+  }
+
+  .overlay-mask > a:focus-visible .btn-roll-track {
+    transform: translateY(100%);
+  }
+
+  /* Tap: the label rolls once (is-clicked comes from utils/buttonFx.ts). */
+  .overlay-mask > a.is-clicked .btn-roll-track {
+    animation: btn-tick var(--btn-roll) var(--btn-ease);
+  }
+
+  @media (hover: hover) {
+    .overlay-mask > a:hover .btn-roll-track {
+      transform: translateY(100%);
+      transition-delay: var(--btn-intent);
+    }
+  }
+
+  .overlay-marker {
+    position: absolute;
+    height: 2px;
+    background: currentColor;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      left var(--btn-roll) var(--btn-ease),
+      width var(--btn-roll) var(--btn-ease),
+      top var(--btn-roll) var(--btn-ease),
+      opacity 0.2s ease;
+  }
+
+  /* Draws in once the links have risen. */
+  .site-header.menu-open .overlay-marker:not(.off) {
+    opacity: 1;
+    transition:
+      left var(--btn-roll) var(--btn-ease),
+      width var(--btn-roll) var(--btn-ease),
+      top var(--btn-roll) var(--btn-ease),
+      opacity 0.4s ease 0.9s;
   }
 
   .od-1 > a {
@@ -459,6 +595,7 @@
 @media (prefers-reduced-motion: reduce) {
   .mobile-overlay,
   .overlay-mask > a,
+  .overlay-marker,
   .burger-line,
   .site-header.menu-open .site-nav-list .nav-mask > a {
     transition: none;

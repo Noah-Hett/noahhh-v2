@@ -12,6 +12,7 @@ import { DotGrid } from '../components/DotGrid/DotGrid.tsx';
 import ShrinkReveal from '../components/ShrinkReveal/ShrinkReveal.tsx';
 import ContactSection from '../components/ContactSection/ContactSection.tsx';
 import HeroArt from '../components/HeroArt/HeroArt.tsx';
+import { Arrow, Roll } from '../components/ButtonParts.tsx';
 import './Home.css';
 
 // DotGrid ink resolves live from the --artwork token inside the component
@@ -452,13 +453,14 @@ export default function Home() {
                   }
                   colors={p.colors}
                   titleStyle={projectTitleStyle(p)}
+                  titleTexture={p.font.texture}
                   title={p.title}
                   description={firstSentence(challengeOf(p).summary)}
                 >
-                  <Link className="fc-open" to={`/project/${p.slug}`}>
-                    View project
+                  <Link className="fc-open btn-box" to={`/project/${p.slug}`}>
+                    <Roll text="View project" />
                     <span className="sr-only">: {p.title}</span>
-                    <span className="fc-open-arrow" aria-hidden="true">→</span>
+                    <Arrow dir="right" />
                   </Link>
                 </FeaturedCard>
               ))}
@@ -510,9 +512,10 @@ export default function Home() {
                   <ul className="exp-docs">
                     {EXPERIENCE_DOCS.map((d) => (
                       <li key={d.label}>
-                        <a href={d.href} target="_blank" rel="noreferrer">
-                          {d.label}
+                        <a className="btn-box" href={d.href} target="_blank" rel="noreferrer">
+                          <Roll text={d.label} />
                           <span className="sr-only"> (PDF, opens in new tab)</span>
+                          <Arrow dir="out" />
                         </a>
                       </li>
                     ))}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ProjectBlock } from '../../content/projects.ts';
 import type { VarStyle } from './cssVars.ts';
 import { prefersReducedMotion } from '../../utils/reducedMotion.ts';
+import { Roll } from '../ButtonParts.tsx';
 
 type VideoBlock = Extract<ProjectBlock, { kind: 'video' }>;
 
@@ -72,8 +73,8 @@ export default function PlayOnceVideo({ block }: { block: VideoBlock }) {
           <source src={block.src} type="video/webm" />
         </video>
         {showButton && (
-          <button type="button" className="video-replay" onClick={play}>
-            {ended ? 'Replay' : 'Play'}
+          <button type="button" className="video-replay btn-box btn-box--opaque" onClick={play}>
+            <Roll text={ended ? 'Replay' : 'Play'} />
           </button>
         )}
       </div>

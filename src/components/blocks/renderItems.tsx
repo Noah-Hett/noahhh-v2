@@ -7,6 +7,7 @@ import Showcase from './Showcase.tsx';
 import ProjectImage from './ProjectImage.tsx';
 import PlayOnceVideo from './PlayOnceVideo.tsx';
 import EmbedBlock from './EmbedBlock.tsx';
+import { Arrow, Roll } from '../ButtonParts.tsx';
 
 // Stable keys from content identity (id / for / src / href) with the index
 // as a uniqueness suffix — duplicates stay unique, reorder-safe for static
@@ -53,9 +54,10 @@ export function renderItems(items: BodyItem[]): ReactNode {
         )}
         {item.block.kind === 'pdf' && (
           <p className="project-pdf">
-            <a href={item.block.href} target="_blank" rel="noreferrer">
-              View {item.block.label}
+            <a className="btn-box" href={item.block.href} target="_blank" rel="noreferrer">
+              <Roll text={`View ${item.block.label}`} />
               <span className="visually-hidden"> (PDF, opens in new tab)</span>
+              <Arrow dir="out" />
             </a>
           </p>
         )}
