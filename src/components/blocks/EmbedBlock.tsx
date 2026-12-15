@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ProjectBlock } from '../../content/projects.ts';
 import { coverWebp } from '../../content/projects.ts';
 import type { VarStyle } from './cssVars.ts';
+import { Arrow, Roll } from '../ButtonParts.tsx';
 
 type EmbedBlockType = Extract<ProjectBlock, { kind: 'embed' }>;
 
@@ -74,7 +75,7 @@ export default function EmbedBlock({ block }: { block: EmbedBlockType }) {
             />
             {!active && (
               <button type="button" className="embed-shield" onClick={() => setActive(true)}>
-                <span className="embed-shield-label">Click to use {block.label}</span>
+                <span className="embed-shield-label btn-box btn-box--opaque">Click to use {block.label}</span>
               </button>
             )}
           </>
@@ -93,19 +94,20 @@ export default function EmbedBlock({ block }: { block: EmbedBlockType }) {
                 decoding="async"
               />
             </picture>
-            <button type="button" className="embed-explore" onClick={() => {
+            <button type="button" className="embed-explore btn-box btn-box--opaque" onClick={() => {
                 setLive(true);
                 setActive(true);
               }}>
-              Explore {block.label} here
+              <Roll text={`Explore ${block.label} here`} />
             </button>
           </>
         )}
       </div>
       <figcaption className="project-pdf">
-        <a href={block.src} target="_blank" rel="noreferrer">
-          Open {block.label}
+        <a className="btn-box" href={block.src} target="_blank" rel="noreferrer">
+          <Roll text={`Open ${block.label}`} />
           <span className="visually-hidden"> (opens in new tab)</span>
+          <Arrow dir="out" />
         </a>
       </figcaption>
     </figure>

@@ -2,7 +2,8 @@
    Source: Figma noahhh.com-2 (1DNladUhdgvJVKtqUIlPcY)
    Light frame 155:12 / dark frame 155:69, approved mapping:
      bg:            #e0dcdc (light) <-> #262626 (dark)  [Figma var --bg-primary, light only]
-     gradient end:  #ffffff (light) <-> #000000 (dark) [stop 11.481% in Figma]
+     gradient end:  #f8f8f8 (light) <-> #000000 (dark) [stop 11.481% in Figma;
+                    light softened from #ffffff so the WORK band is off-white]
      text primary:  #262626 (light) <-> #ffffff (dark)
      text secondary:#000000 (light) <-> #ffffff (dark)
    Rules:
@@ -27,7 +28,7 @@
 
   /* Semantic roles — what components actually consume. */
   --surface-page: var(--clay-bg);
-  --surface-wash: #ffffff;
+  --surface-wash: #f8f8f8;
   --text-primary: var(--clay-ink);
   --text-secondary: #000000;
   /* Reduced-contrast accent (LONDON, WORK title): the primary ink at half

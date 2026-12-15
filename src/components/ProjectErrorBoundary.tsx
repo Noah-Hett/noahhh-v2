@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Arrow, Roll } from './ButtonParts.tsx';
 
 // Catches bad Project data (validateProject throws during render) so one
 // broken entry shows a fallback instead of blanking the whole app.
@@ -28,7 +29,10 @@ export default class ProjectErrorBoundary extends Component<
           <h1>This project can't be shown</h1>
           <p>Something in its content is broken, so it was held back.</p>
           <p>
-            <Link to="/projects">Back to all projects</Link>
+            <Link className="btn-line" to="/projects">
+              <Arrow dir="left" />
+              <Roll text="Back to all projects" />
+            </Link>
           </p>
         </main>
       );

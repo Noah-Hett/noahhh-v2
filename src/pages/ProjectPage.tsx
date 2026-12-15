@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ProjectLayout from '../components/ProjectLayout.tsx';
+import { Arrow, Roll } from '../components/ButtonParts.tsx';
 import HeroVideo from '../components/blocks/HeroVideo.tsx';
 import { assignFlipsAcross, collectItems } from '../components/blocks/pairing.ts';
 import { renderItems } from '../components/blocks/renderItems.tsx';
@@ -44,7 +45,10 @@ export default function ProjectPage() {
         <title>Project not found</title>
         <h1>Project not found</h1>
         <p>
-          <Link to="/projects">Back to all projects</Link>
+          <Link className="btn-line" to="/projects">
+            <Arrow dir="left" />
+            <Roll text="Back to all projects" />
+          </Link>
         </p>
       </main>
     );
@@ -61,6 +65,7 @@ export default function ProjectPage() {
         title={project.title}
         titleFontFamily={titleStack}
         titleLetterSpacing={project.font.letterSpacing}
+        titleTexture={project.font.texture}
         challenge={challenge}
         challengeBlocks={
           /* Challenge Blocks (when any) render under the intro row inside

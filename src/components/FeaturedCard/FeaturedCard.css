@@ -9,6 +9,8 @@
   color: var(--card-dark);
   --track-accent: var(--card-dark);
   --track-bg: var(--card-light);
+  --btn-ink: var(--track-accent);
+  --btn-paper: var(--track-bg);
 }
 @media (prefers-color-scheme: dark) {
   .fc-track.fc-themed {
@@ -16,6 +18,8 @@
     color: var(--card-light);
     --track-accent: var(--card-light);
     --track-bg: var(--card-dark);
+    --btn-ink: var(--track-accent);
+    --btn-paper: var(--track-bg);
   }
 }
 .fc-inner { display: grid; grid-template-columns: 54% 1fr; min-height: 70vh; align-items: stretch; gap: 0; background: transparent; }
@@ -49,15 +53,8 @@
 .fc-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .fc-meta span { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
 .fc-children { margin-top: 32px; }
-/* "View project" prompt: outlined button in the card's ink, inverting to
-   an ink fill on hover; the arrow nudges right. Outline is inset because
-   the .rv mask clips anything drawn outside the button. */
-.fc-open { display: inline-flex; align-items: center; gap: 0.75em; color: inherit; text-decoration: none; text-transform: uppercase; border: 1px solid currentColor; padding: 14px 20px; transition: background-color 0.2s ease, color 0.2s ease; }
-.fc-open-arrow { display: inline-block; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
-.fc-open:hover { background: var(--track-accent); color: var(--track-bg); border-color: var(--track-accent); }
-.fc-open:hover .fc-open-arrow { transform: translateX(4px); }
-.fc-open:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+/* "View project" prompt: the shared boxed button (.btn-box), swapping in
+   the card's own palette via --btn-ink / --btn-paper above. */
 @media (prefers-reduced-motion: reduce) {
   .fc-copy .rv-inner { transform: none; transition: none; }
-  .fc-open, .fc-open-arrow { transition: none; }
 }

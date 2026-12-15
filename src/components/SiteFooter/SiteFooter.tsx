@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MorphWord, type MorphFont } from './morph/morphWord';
 import { useInView } from '../ExperienceDiagram/useInView.ts';
+import { Arrow, Roll } from '../ButtonParts.tsx';
 import './SiteFooter.css';
 
 // Shared footer for every route (see App.tsx). Home-only Contact lives
@@ -195,9 +196,14 @@ export default function SiteFooter() {
           <span className="rv">
             <span className="rv-inner">© 2026 Noah Hett — London</span>
           </span>
-          <button type="button" className="sf-top-link rv rv-d1" onClick={toTop}>
-            <span className="rv-inner">Back to top ↑</span>
-          </button>
+          <span className="rv rv-d1">
+            <span className="rv-inner">
+              <button type="button" className="sf-top-link btn-line" onClick={toTop}>
+                <Roll text="Back to top" />
+                <Arrow dir="up" />
+              </button>
+            </span>
+          </span>
         </div>
       </div>
       <div ref={wordViewRef} className="sf-word" aria-hidden="true" onClick={activate}>

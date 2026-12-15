@@ -40,6 +40,8 @@ export type FeaturedCardProps = {
       static bg/accent. Colours originate ONLY from projects.ts. */
   colors?: { light: string; dark: string };
   titleStyle?: CSSProperties;
+  /** ProjectFont.texture on the title line only (utils/wornText.ts). */
+  titleTexture?: string;
   title: string;
   subtitle?: string;
   description: string;
@@ -72,6 +74,7 @@ export function FeaturedCard({
   accent = '#111111',
   colors,
   titleStyle,
+  titleTexture,
   title,
   subtitle,
   description,
@@ -351,7 +354,7 @@ export function FeaturedCard({
         <div ref={copyRef} className="fc-copy">
           <h3 style={titleStyle}>
             <span className="rv">
-              <span className="rv-inner">{title}</span>
+              <span className="rv-inner" data-texture={titleTexture}>{title}</span>
             </span>
             {subtitle && (
               <span className="rv rv-d1">

@@ -9,6 +9,7 @@
 @import 'tailwindcss/utilities.css';
 @import './styles/fonts.css';
 @import './styles/tokens.css';
+@import './styles/buttons.css';
 *, *::before, *::after {
   box-sizing: border-box;
 }

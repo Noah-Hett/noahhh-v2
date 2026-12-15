@@ -33,26 +33,15 @@
   justify-content: space-between;
   padding: clamp(32px, 2.116vw, 48px) 0 0;
   font-size: 13px;
-  color: #a3a3a3;
+  /* Muted inverted ink: follows the footer through light/dark (a fixed
+     grey was unreadable on the white dark-mode footer). */
+  color: color-mix(in srgb, var(--surface-page) 60%, transparent);
 }
 
-.sf-top-link {
-  font: inherit;
+/* Back to top: the shared underlined button (.btn-line), in the footer's
+   inverted ink. */
+.sf-top .sf-top-link {
   color: var(--surface-page);
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-
-.sf-top-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.sf-top-link:focus-visible {
-  outline: 2px solid var(--surface-page);
-  outline-offset: 4px;
 }
 
 /* Top-row masked slides — the site's .rv language verbatim. */

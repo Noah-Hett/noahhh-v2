@@ -1,10 +1,11 @@
 .project-layout {
+  position: relative;
   background: transparent;
   color: inherit;
 }
 
 /* Project pages skip the roomy shared `.page` top padding (built for Home's
-   hero pull-under) — the Back button sits ~32px below the header so the
+   hero pull-under), so the
    title lands near the Figma measure instead of ~110px lower.
    Width limit: the whole page scales as one composition up to --page-max,
    then holds and centers. --pvw is a vw that stops growing at that limit;
@@ -35,7 +36,8 @@
   font-size: max(3.5rem, calc(13.23 * var(--pvw)));
   line-height: 1.1;
   overflow-wrap: break-word;
-  margin: 24px 0 0;
+  /* The same distance from the header as when Back sat above it. */
+  margin: 50px 0 0;
 }
 
 /* Phase 1 hero: Figma 1196 measure (84.7% of the 1412 content width at
@@ -60,8 +62,8 @@
   border-radius: 0;
 }
 
-/* Hero video controls: pause + mute toggles under the hero, same
-   underline-button language as the end nav (buttons reuse it). */
+/* Hero video controls: pause + mute toggles under the hero, on the shared
+   underlined button (.btn-line, styles/buttons.css). */
 .project-hero-controls {
   display: flex;
   justify-content: flex-end;
@@ -71,6 +73,17 @@
 
 /* Phase 1 challenge row: standalone summary left, meta stack right.
    119px column gutter mirrors Figma 236:94/95 (639 + 639 + 119). */
+.project-back {
+  position: absolute;
+  /* The title's 50px top margin collapses through the article, so the
+     article's top edge is already the title's top. */
+  top: 0;
+  left: 0;
+}
+
+/* No title padding for Back: titles are centred and every current one
+   clears it by 60px+ at 800px wide. Padding would wrap Gizmophone. */
+
 .project-intro {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -137,20 +150,12 @@
   margin: 0;
 }
 
-.project-collabs a,
 .project-collabs span {
   color: inherit;
 }
 
-.project-collabs a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.project-collabs a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
+/* Linked initials are underlined buttons (.btn-line, styles/buttons.css);
+   initials without a link stay plain text. */
 
 /* Screen-reader-only label inside collaborator initials links. */
 .visually-hidden {
@@ -168,27 +173,6 @@
   align-items: baseline;
   gap: 12px;
   margin-top: 48px;
-}
-
-.project-end-link {
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid #d4d4d4;
-  border-radius: 0;
-  padding: 0 0 8px;
-  cursor: pointer;
-}
-
-.project-end-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.project-end-link:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
 }
 
 .project-body {
@@ -228,12 +212,45 @@
 
 /* Mobile: stack like the contact links — full-width rows, left-aligned. */
 @media (max-width: 600px) {
-  .project-end-nav {
+  /* Back drops under the hero: a column so it can be reordered (the
+     hero is sized to full width, since flex would shrink-wrap it). */
+  .project-layout {
+    display: flex;
     flex-direction: column;
-    align-items: stretch;
   }
 
-  .project-end-link {
-    text-align: left;
+  .project-hero {
+    width: 100%;
+  }
+
+  .project-back {
+    position: static;
+    order: 1;
+    margin-top: var(--proj-space-lead);
+  }
+
+  .project-body {
+    order: 2;
+  }
+
+  /* End nav and contact keep their place after the body. */
+  .project-body ~ * {
+    order: 3;
+  }
+
+  .project-intro {
+    margin-top: 32px;
+  }
+
+  /* Two equal halves on one row, each with its own full-width line;
+     Back to top keeps to the right edge. */
+  .project-end-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .project-end-nav .btn-line:last-child {
+    justify-content: flex-end;
   }
 }
