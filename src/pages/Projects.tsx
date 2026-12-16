@@ -151,11 +151,12 @@ function DeviceLoop({ clip }: { clip: DeviceClip }) {
 // loaded lazily and paused off screen — see useLazyVideo.
 function CoverVideo({ cover }: { cover: Extract<ProjectCover, { kind: 'video' }> }) {
   const ref = useRef<HTMLVideoElement>(null);
-  useLazyVideo(ref, cover.card?.srcMobile ?? cover.src);
+  // The poster goes through useLazyVideo too: as an attribute it would
+  // download at once for every cover on the page.
+  useLazyVideo(ref, cover.card?.srcMobile ?? cover.src, true, cover.poster);
   return (
     <video
       ref={ref}
-      poster={cover.poster}
       width={cover.width}
       height={cover.height}
       muted
@@ -358,11 +359,17 @@ export default function Projects() {
     setParams(p, { replace: true, preventScrollReset: true });
   };
   const inField = field === 'all' ? projects : projects.filter((p) => PROJECT_FIELDS[p.slug]?.includes(field));
+  // Filtering swaps the grid silently, so a polite live region says what's shown.
+  const fieldName = FIELDS.find((f) => f.id === field)?.name;
+  const shown = `Showing ${inField.length} ${inField.length === 1 ? 'project' : 'projects'}${fieldName ? ` in ${fieldName}` : ''}`;
 
   return (
     <main className="page page-projects pw">
       <title>All work</title>
       <h1 className="pw-sr">All work</h1>
+      <p className="pw-sr" role="status">
+        {shown}
+      </p>
       <div className="pw-controls">
         <ChoiceGroup className="pw-toggle" label="View" options={VIEW_OPTIONS} value={view} onChange={setView} />
         <div className="pw-filters">
