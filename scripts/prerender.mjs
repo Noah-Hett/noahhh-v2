@@ -10,11 +10,18 @@
 // build image). Each route's markup goes into a copy of dist/index.html
 // with its own title, description, canonical and og:/twitter: tags.
 //
-// Client side, main.tsx still uses createRoot (not hydrate) and replaces the
-// snapshot on boot, so the intro/transition behaviour is unchanged. The
-// snapshot is hidden until then (data-prerendered + the inline style below)
-// so visitors never see a static frame flash before the app mounts —
-// crawlers read the HTML text regardless of CSS.
+// Client side, main.tsx uses createRoot (not hydrateRoot) and replaces the
+// snapshot on boot. The snapshot is visible from first paint, so a slow or
+// failed bundle still shows the page; Home renders it in the intro's
+// pending state so the intro can still play over it, and a <noscript>
+// style in index.html shows the end states when JS is off.
+//
+// Why not hydrateRoot: several components set their first state from
+// window (viewport and motion queries, scroll position, stored view
+// choices), the snapshot's videos are rewritten below, and the 404 and
+// filtered (?d=) URLs are served a snapshot of another page. Hydrating
+// would mean making all of those server-stable first; see
+// docs/reviews/2026-12-16-site-review.md, section 2.1.
 //
 // Output paths: /projects -> dist/projects.html, /project/x ->
 // dist/project/x.html. Cloudflare Pages serves those at the extensionless
@@ -74,14 +81,12 @@ function page(template, route, body, preloads) {
   html = setMeta(html, 'name="twitter:description"', route.description);
   html = html.replace(
     '</head>',
-    preloads +
-      `  <link rel="canonical" href="${url}" />\n` +
-      `    <style>#root[data-prerendered]{visibility:hidden}</style>\n  </head>`,
+    preloads + `  <link rel="canonical" href="${url}" />\n  </head>`,
   );
   // React 19 hoists each page's <title>/<meta>/<link> into the stream;
   // the head above already carries them, so drop the inline copies.
-  // The snapshot is hidden and replaced on boot, so its videos must not
-  // start downloading: drop autoplay and skip metadata fetches.
+  // The snapshot is replaced on boot, so its videos must not start
+  // downloading: drop autoplay and skip metadata fetches (posters show).
   const markup = body
     .replace(/<title>[^<]*<\/title>/g, '')
     .replace(/<video([^>]*)>/g, (_, attrs) =>

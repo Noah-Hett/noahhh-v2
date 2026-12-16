@@ -25,10 +25,13 @@ import './Home.css';
 // do the work). Module flag — not sessionStorage — so a reload re-arms it.
 let homeIntroPlayed = false;
 
-// Longest wait before the intro plays regardless (slow network), and the
-// intro's length (Home.css: the portrait's 0.05s delay + 1.7s rise is the
-// longest leg) after which below-the-fold loading starts.
-const INTRO_GATE_MAX = 1200;
+// INTRO_GATE_MAX: longest wait before the intro plays regardless (slow
+// network). Was 1200 ms; 300 ms keeps a stalled portrait or face from
+// holding the hero empty for over a second (a portrait that lands later
+// simply appears in place). INTRO_DURATION: the intro's length (Home.css:
+// the portrait's 0.05s delay + 1.7s rise is the longest leg), after which
+// below-the-fold loading starts.
+const INTRO_GATE_MAX = 300;
 const INTRO_DURATION = 1800;
 
 // Resolves on the next idle period (setTimeout fallback where
@@ -41,7 +44,10 @@ function idle(): Promise<void> {
 }
 
 function shouldSkipIntro(hash: string): boolean {
-  if (typeof window === 'undefined') return true;
+  // Prerender: the snapshot is the intro's pending frame, so the client's
+  // first render matches it and the intro plays over it (index.html's
+  // <noscript> style shows the end state when JS is off).
+  if (typeof window === 'undefined') return false;
   if (prefersReducedMotion()) return true;
   // Hash landing (e.g. a shared /#contact link): the hero is off-screen
   // once ScrollManager jumps, so don't hold content for an unseen cascade.
