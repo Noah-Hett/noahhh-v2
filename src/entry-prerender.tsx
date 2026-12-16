@@ -14,16 +14,19 @@ export interface PrerenderRoute {
   path: string;
   title: string;
   description: string;
+  /** Source of the route's lazy chunk (matches preloadForPathname in App.tsx); Home is in the main bundle. */
+  module?: string;
 }
 
 export function routes(): PrerenderRoute[] {
   return [
     { path: '/', title: 'Noah Hett', description: SITE_DESCRIPTION },
-    { path: '/projects', title: 'All work — Noah Hett', description: SITE_DESCRIPTION },
+    { path: '/projects', title: 'All work — Noah Hett', description: SITE_DESCRIPTION, module: 'src/pages/Projects.tsx' },
     ...projects.map((p) => ({
       path: `/project/${p.slug}`,
       title: `${p.title} — Noah Hett`,
       description: challengeOf(p).summary,
+      module: 'src/pages/ProjectPage.tsx',
     })),
   ];
 }

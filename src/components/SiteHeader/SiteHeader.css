@@ -168,7 +168,7 @@
   display: inline-block;
   transform: translateY(0);
   transition:
-    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.2s var(--ease-out-expo),
     background-color 0.3s ease;
 }
 
@@ -182,7 +182,7 @@
   display: flex;
   transform: translateY(0);
   transition:
-    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.2s var(--ease-out-expo),
     background-color 0.3s ease;
 }
 
@@ -256,7 +256,7 @@
 
 .site-header.load-play .nav-mask > a,
 .site-header.load-play .nav-mask > .menu-toggle {
-  animation: header-load-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: header-load-rise 1s var(--ease-out-expo) both;
 }
 
 .site-header.load-play .nav-d1 > a {
@@ -410,7 +410,7 @@
      .away rules so it wins if both classes ever coincide. */
   .site-header.menu-open .site-nav-list .nav-mask > a {
     transform: translateY(-120%);
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.35s var(--ease-out-expo);
   }
 
   .site-header.menu-open .site-nav-list .nav-d1 > a {
@@ -488,8 +488,13 @@
     transition: transform 0.32s cubic-bezier(0.55, 0.06, 0.68, 0.19);
   }
 
+  /* Focus: a 2px underline that stays once the label roll has landed
+     (the roll alone ends looking like the resting state). It sits in the
+     link's 6px bottom padding, inside the reveal mask. */
   .overlay-mask > a:focus-visible {
     outline: none;
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
   }
 
   .overlay-mask > a:focus-visible .btn-roll-track {
@@ -555,7 +560,7 @@
      sheet lands (~0.3s in). */
   .site-header.menu-open .overlay-mask > a {
     transform: translateY(0);
-    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 1.2s var(--ease-out-expo);
   }
 
   .site-header.menu-open .od-1 > a {

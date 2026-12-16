@@ -34,8 +34,10 @@
   padding: clamp(32px, 2.116vw, 48px) 0 0;
   font-size: 13px;
   /* Muted inverted ink: follows the footer through light/dark (a fixed
-     grey was unreadable on the white dark-mode footer). */
-  color: color-mix(in srgb, var(--surface-page) 60%, transparent);
+     grey was unreadable on the white dark-mode footer). 70%, not 60%, so
+     the 13px copy clears WCAG AA 4.5:1 on the white footer (60% was
+     4.1:1). Checked by e2e/contrast.spec.ts. */
+  color: color-mix(in srgb, var(--surface-page) 70%, transparent);
 }
 
 /* Back to top: the shared underlined button (.btn-line), in the footer's
@@ -55,7 +57,7 @@
 .sf-top .rv-inner {
   display: inline-block;
   transform: translateY(120%);
-  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 1s var(--ease-out-expo);
 }
 
 .site-footer-dark.in .sf-top .rv-inner {

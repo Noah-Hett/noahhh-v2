@@ -108,7 +108,7 @@
 
 .home {
   /* Hero-only softer expo tail; the rest of the site stays on
-     cubic-bezier(0.16, 1, 0.3, 1). */
+     var(--ease-out-expo). */
   --hero-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -161,7 +161,7 @@
 }
 
 .hero-copy .rv-london {
-  color: var(--text-muted);
+  color: var(--text-muted-small);
 }
 
 /* Adaptable word wave: the lead sentence is split into per-word masks in
@@ -220,7 +220,7 @@
   transform: translateY(0);
   /* Site expo — a touch softer than the hero expo, so this larger mass
      lands as gently as the line-art. */
-  transition: transform 1.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s;
+  transition: transform 1.7s var(--ease-out-expo) 0.05s;
 }
 
 .home.intro-pending .hero-photo-wrap .hero-photo {
@@ -232,6 +232,8 @@
 @media (min-width: 1025px) {
   .hero {
     min-height: 100vh;
+    /* Toolbar-shown height on iOS (fallback above); see Home.css.test.ts. */
+    min-height: 100svh;
   }
 
   .transition-band {
@@ -346,7 +348,7 @@
 .exp-copy .rv-inner {
   display: block;
   transform: translateY(120%);
-  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 1s var(--ease-out-expo);
 }
 
 .exp-copy.in .rv-inner {
@@ -482,6 +484,8 @@
   .hero {
     justify-content: flex-start;
     min-height: 100vh;
+    /* Toolbar-shown height on iOS (fallback above); see Home.css.test.ts. */
+    min-height: 100svh;
     /* left 56 = Figma copy x; right 47 = portrait right gutter */
     padding: max(180px, 27vh) 47px 47px 56px;
   }
@@ -543,6 +547,8 @@
   .hero {
     justify-content: flex-start;
     min-height: 100vh;
+    /* Toolbar-shown height on iOS (fallback above); see Home.css.test.ts. */
+    min-height: 100svh;
     /* left 28 = Figma copy x; right/bleed per portrait gutters */
     padding: max(200px, 36vh) 20px 26px 28px;
   }

@@ -36,9 +36,17 @@
      faint ink in dark. */
   --cursor-dot: #ffffff;
   --cursor-dot-opacity: 1;
-  /* Reduced-contrast accent (LONDON, WORK title): the primary ink at half
-     strength, so it follows light/dark automatically — no new hex. */
+  /* Reduced-contrast ink, mixed from the primary ink toward transparent
+     so it follows light/dark with no new hex. Two strengths:
+     - --text-muted: display-size type (WORK and section titles, 404
+       numerals) at half strength, as designed. Large text needs 3:1,
+       which it clears on the wash.
+     - --text-muted-small: small labels (form, filters, list details,
+       LONDON, skills strip). Light mode needs 70% to clear WCAG AA 4.5:1
+       on the page colour (50% was 2.85:1); dark mode's 50% already passes.
+     Both checked by src/styles/tokens.test.ts. */
   --text-muted: color-mix(in srgb, var(--text-primary) 50%, transparent);
+  --text-muted-small: color-mix(in srgb, var(--text-primary) 70%, transparent);
 
   /* Artwork ink — line-art SVG + DotGrid dots. White on light, clay on
      dark: always a whisper above the page canvas in both modes. */
@@ -94,6 +102,10 @@
   --gutter-wide: clamp(60px, 3.968vw, 130px);
   --ui-copy: clamp(16px, 1.058vw, 23px);
 
+  /* Motion: the site's expo-out curve (reveals, rolls, masks). Named once
+     so every component moves on the same curve; checked by ease.test.ts. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
   /* Viewport unit that a capped page can freeze (see .page-project). */
   --pvw: 1vw;
 }
@@ -116,6 +128,7 @@
     --surface-wash: #141414;
     --text-primary: #ffffff;
     --text-secondary: #ffffff;
+    --text-muted-small: color-mix(in srgb, var(--text-primary) 50%, transparent);
     --artwork: var(--clay-bg);
     --cursor-dot: var(--text-primary);
     --cursor-dot-opacity: 0.45;

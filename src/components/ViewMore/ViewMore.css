@@ -69,9 +69,9 @@
   padding: clamp(16px, 2vw, 28px);
   clip-path: inset(0 100% 0 0);
   transition:
-    clip-path 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-    background 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    clip-path 0.9s var(--ease-out-expo),
+    background 0.45s var(--ease-out-expo),
+    color 0.45s var(--ease-out-expo);
 }
 
 .tile-inner {
@@ -85,7 +85,7 @@
   align-self: flex-end;
   font-size: clamp(2rem, 4vw, 4rem);
   line-height: 1;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.6s var(--ease-out-expo);
 }
 
 .tile-label {
@@ -132,7 +132,7 @@
    which stuttered in Chrome. */
 .dock-cell .dock-thumb {
   clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: clip-path 0.9s var(--ease-out-expo);
 }
 
 .dock-grid.in .dock-cell .dock-thumb.ready {
@@ -144,9 +144,9 @@
   transition:
     /* Its own beat at the end of the photo wave (--tile-delay,
        ViewMore.tsx): a slower wipe than the photos. */
-    clip-path 1.4s cubic-bezier(0.16, 1, 0.3, 1) var(--tile-delay, 1.2s),
-    background 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    clip-path 1.4s var(--ease-out-expo) var(--tile-delay, 1.2s),
+    background 0.45s var(--ease-out-expo),
+    color 0.45s var(--ease-out-expo);
 }
 
 /* Tile label fades up behind the wipe (opacity + transform: compositor). */
@@ -154,8 +154,8 @@
   opacity: 0;
   transform: translateY(12px);
   transition:
-    opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 1.2s var(--ease-out-expo),
+    transform 1.2s var(--ease-out-expo);
 }
 
 .dock-grid.in .tile-inner {
@@ -207,9 +207,9 @@
   width: 100%;
   transform: translateY(0);
   transition:
-    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1),
-    background 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 1.2s var(--ease-out-expo),
+    background 0.45s var(--ease-out-expo),
+    color 0.45s var(--ease-out-expo);
 }
 
 .dock-pill.off {

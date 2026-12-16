@@ -5,7 +5,7 @@
    Reduced motion shows the final state. */
 
 .sc {
-  --sc-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --sc-ease: var(--ease-out-expo);
   /* The site's wipe curve (All work list wash): slow start, smooth land. */
   --sc-wipe: cubic-bezier(0.7, 0, 0.3, 1);
   --sc-rule: color-mix(in srgb, var(--text-primary) 18%, transparent);

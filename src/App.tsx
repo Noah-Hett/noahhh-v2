@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, type ComponentType } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigationType, useParams, type Location } from 'react-router-dom';
 import SiteHeader from './components/SiteHeader/SiteHeader.tsx';
 import SiteFooter from './components/SiteFooter/SiteFooter.tsx';
@@ -10,18 +10,40 @@ import Home from './pages/Home.tsx';
 
 // Route-level splitting: everything below the fold ships on demand.
 // Home is eager (LCP); the rest lazy so initial JS stays small.
-const Projects = lazy(() => import('./pages/Projects.tsx'));
-const ProjectPage = lazy(() => import('./pages/ProjectPage.tsx'));
-const NotFound = lazy(() => import('./pages/NotFound.tsx'));
+//
+// Each lazy route can be preloaded, and once its module has loaded the
+// lazy factory hands React a synchronous thenable, so React resolves it
+// without suspending: no Suspense fallback ("Loading…") and no footer jump
+// when main.tsx preloads the landing route before the first render.
+function preloadable<T extends ComponentType>(load: () => Promise<{ default: T }>) {
+  let loaded: { default: T } | undefined;
+  let pending: Promise<{ default: T }> | undefined;
+  const preload = () =>
+    (pending ??= load().then((m) => (loaded = m)).catch((err) => {
+      // Let a later attempt retry a failed chunk (offline, deploy swap).
+      pending = undefined;
+      throw err;
+    }));
+  const Component = lazy(() =>
+    loaded ? ({ then: (resolve: (m: { default: T }) => void) => resolve(loaded!) } as Promise<{ default: T }>) : preload(),
+  );
+  return { Component, preload };
+}
 
-// Intent prefetch map. Specifiers match the lazy() calls above exactly so
-// hover intent warms the same chunk the route will render — the transition
-// cover duration becomes the loading budget (see PageTransition).
+const ProjectsRoute = preloadable(() => import('./pages/Projects.tsx'));
+const ProjectPageRoute = preloadable(() => import('./pages/ProjectPage.tsx'));
+const NotFoundRoute = preloadable(() => import('./pages/NotFound.tsx'));
+const Projects = ProjectsRoute.Component;
+const ProjectPage = ProjectPageRoute.Component;
+const NotFound = NotFoundRoute.Component;
+
+// Intent prefetch map, shared by hover intent, PageTransition (the cover
+// duration becomes the loading budget) and main.tsx's first render.
 export function preloadForPathname(pathname: string): Promise<unknown> | null {
-  if (pathname === '/projects') return import('./pages/Projects.tsx');
-  if (pathname.startsWith('/project/')) return import('./pages/ProjectPage.tsx');
+  if (pathname === '/projects') return ProjectsRoute.preload();
+  if (pathname.startsWith('/project/')) return ProjectPageRoute.preload();
   if (pathname === '/') return null;
-  return import('./pages/NotFound.tsx');
+  return NotFoundRoute.preload();
 }
 
 // Hash scrolling only: React Router doesn't scroll on its own, so any
