@@ -232,6 +232,8 @@
 @media (min-width: 1025px) {
   .hero {
     min-height: 100vh;
+    /* Toolbar-shown height on iOS (fallback above); see Home.css.test.ts. */
+    min-height: 100svh;
   }
 
   .transition-band {
@@ -482,6 +484,8 @@
   .hero {
     justify-content: flex-start;
     min-height: 100vh;
+    /* Toolbar-shown height on iOS (fallback above); see Home.css.test.ts. */
+    min-height: 100svh;
     /* left 56 = Figma copy x; right 47 = portrait right gutter */
     padding: max(180px, 27vh) 47px 47px 56px;
   }
@@ -543,6 +547,8 @@
   .hero {
     justify-content: flex-start;
     min-height: 100vh;
+    /* Toolbar-shown height on iOS (fallback above); see Home.css.test.ts. */
+    min-height: 100svh;
     /* left 28 = Figma copy x; right/bleed per portrait gutters */
     padding: max(200px, 36vh) 20px 26px 28px;
   }
