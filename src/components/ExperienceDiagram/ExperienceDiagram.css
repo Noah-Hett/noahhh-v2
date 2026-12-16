@@ -117,8 +117,7 @@
   }
 }
 
-/* Skills strip: grey infinite loop under the copy. Ink follows
-   currentColor (themed by the section), so it ports without edits.
+/* Skills strip: grey infinite loop under the copy, in the muted ink.
    The track holds two identical halves, so a -50% shift loops
    seamlessly. Pauses on hover/focus; static scrollable row under
    reduced motion. */
@@ -143,8 +142,9 @@
 .xd-skills-track > span {
   padding-right: 1.5rem;
   font-size: 0.85rem;
-  color: currentColor;
-  opacity: 0.55;
+  /* The shared muted ink, not currentColor at 55% opacity: that was
+     3.2:1 in light mode, under AA for this small text. */
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
