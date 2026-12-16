@@ -14,7 +14,10 @@
     "media:svg-check": "node scripts/svg-canvas-check.mjs",
     "media:svg-theme": "node scripts/theme-svg.mjs",
     "media:upload-plan": "node scripts/media-upload-plan.mjs",
-    "media:check": "node scripts/check-media.mjs"
+    "media:check": "node scripts/check-media.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -25,13 +28,19 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/opentype.js": "^1.3.10",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.3",
+    "jsdom": "^31.3.0",
     "playwright": "^1.63.0",
     "sharp": "^0.35.4",
     "typescript": "^5.9.2",
-    "vite": "^7.1.7"
+    "vite": "^7.1.7",
+    "vitest": "^5.1.2"
   }
 }
