@@ -30,3 +30,10 @@ for (const [path, name] of H1) {
     await expect(h1).toHaveAccessibleName(name);
   });
 }
+
+// Collaborators show as initials; assistive tech should hear the person's name, not "D M".
+test('collaborator links are named by the person, not their initials', async ({ page }) => {
+  await page.goto('/project/gizmophone');
+  const link = page.locator('.project-collabs a').first();
+  await expect(link).toHaveAccessibleName(/^Dermot Mooney \(opens in new tab\)/);
+});
