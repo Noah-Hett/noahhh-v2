@@ -98,6 +98,10 @@
   --gutter-wide: clamp(60px, 3.968vw, 130px);
   --ui-copy: clamp(16px, 1.058vw, 23px);
 
+  /* Motion: the site's expo-out curve (reveals, rolls, masks). Named once
+     so every component moves on the same curve; checked by ease.test.ts. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
   /* Viewport unit that a capped page can freeze (see .page-project). */
   --pvw: 1vw;
 }

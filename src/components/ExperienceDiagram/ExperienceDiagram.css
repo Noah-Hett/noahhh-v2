@@ -60,7 +60,7 @@
   transform-origin: center;
   transition:
     opacity 0.3s ease,
-    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.45s var(--ease-out-expo);
   transition-delay: var(--del, 0s);
 }
 .exp-svg.in .xd-pop {
@@ -84,7 +84,7 @@
   transform: translateY(120%);
   transform-box: fill-box;
   transition:
-    transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1s var(--ease-out-expo),
     opacity 0.5s ease;
   transition-delay: var(--del, 0s);
 }

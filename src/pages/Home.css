@@ -108,7 +108,7 @@
 
 .home {
   /* Hero-only softer expo tail; the rest of the site stays on
-     cubic-bezier(0.16, 1, 0.3, 1). */
+     var(--ease-out-expo). */
   --hero-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -220,7 +220,7 @@
   transform: translateY(0);
   /* Site expo — a touch softer than the hero expo, so this larger mass
      lands as gently as the line-art. */
-  transition: transform 1.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s;
+  transition: transform 1.7s var(--ease-out-expo) 0.05s;
 }
 
 .home.intro-pending .hero-photo-wrap .hero-photo {
@@ -348,7 +348,7 @@
 .exp-copy .rv-inner {
   display: block;
   transform: translateY(120%);
-  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 1s var(--ease-out-expo);
 }
 
 .exp-copy.in .rv-inner {

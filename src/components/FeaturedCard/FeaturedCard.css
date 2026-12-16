@@ -45,7 +45,7 @@
 /* Title is the card's headline: display face from projects.ts, sized up. */
 .fc-copy h3 { margin: 0; font: inherit; color: inherit; font-size: clamp(2.25rem, 4.2vw, 5rem); line-height: 1; letter-spacing: -0.01em; }
 .fc-copy .rv { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
-.fc-copy .rv-inner { display: block; transform: translateY(120%); transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+.fc-copy .rv-inner { display: block; transform: translateY(120%); transition: transform 1s var(--ease-out-expo); }
 .fc-copy.in .rv-inner { transform: translateY(0); }
 .fc-copy.in .rv-d1 .rv-inner { transition-delay: 0.08s; }
 .fc-copy.in .rv-d2 .rv-inner { transition-delay: 0.16s; }
