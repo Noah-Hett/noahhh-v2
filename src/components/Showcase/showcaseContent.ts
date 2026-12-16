@@ -1,8 +1,6 @@
 // Content for the home Recent shelf and Fields, and the All work filter.
 // The wording (discipline lines, field names) is a first draft for Noah to
 // rewrite.
-import type { CSSProperties } from 'react';
-import type { VarStyle } from '../blocks/cssVars.ts';
 import { challengeOf, projects, type Project, type ProjectSlug } from '../../content/projects.ts';
 
 /** Recent card crop: where each cover sits in the tall card (CSS
@@ -82,20 +80,6 @@ export function tileSrcSet(p: Project): string | undefined {
   if (p.cover.kind === 'video') return undefined;
   const set = p.cover.card ? p.cover.card.srcSet : p.cover.srcSet;
   return set?.map((s) => `${s.src} ${s.width}w`).join(', ');
-}
-
-export function titleStyle(p: Project): CSSProperties {
-  return {
-    fontFamily: `"${p.font.family}", ${p.font.fallback ?? 'system-ui, sans-serif'}`,
-    fontFeatureSettings: 'normal',
-    fontStretch: 'normal',
-    letterSpacing: p.font.letterSpacing,
-  };
-}
-
-/** Per-Project palette as custom properties (light / dark pair). */
-export function paletteVars(p: Project): VarStyle {
-  return { '--pl': p.colors.light, '--pd': p.colors.dark };
 }
 
 /** The four fields (home Fields rows, the All work filter). */

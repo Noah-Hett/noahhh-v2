@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { prefersReducedMotion } from '../utils/reducedMotion.ts';
 import { getSelected, challengeOf, coverSrcSet, coverWebp, coverWebpSrcSet, projects, type Project } from '../content/projects.ts';
@@ -15,6 +15,7 @@ import HeroArt from '../components/HeroArt/HeroArt.tsx';
 import { Arrow, Roll } from '../components/ButtonParts.tsx';
 import { Fields, RecentShelf } from '../components/Showcase/Showcase.tsx';
 import { DISCIPLINE, newestFirst } from '../components/Showcase/showcaseContent.ts';
+import { titleStyle } from '../content/projectStyle.ts';
 import './Home.css';
 
 // DotGrid ink resolves live from the --artwork token inside the component
@@ -123,7 +124,7 @@ function projectImages(p: Project): ViewMoreItem[] {
       width: img.width,
       height: img.height,
       colors: p.colors,
-      font: projectTitleStyle(p).fontFamily,
+      font: titleStyle(p).fontFamily,
     });
   };
   if (p.cover.kind === 'image') add(p.cover);
@@ -178,17 +179,6 @@ const REST = projects.filter((p) => !p.selected);
 function firstSentence(text: string): string {
   const match = text.match(/^.*?[.!?](?=\s|[A-Z]|$)/);
   return (match ? match[0] : text).trim();
-}
-
-// Feature/stretch reset: Project fonts render as designed, not with the
-// body's Instrument Sans stylistic sets (see .project-title).
-function projectTitleStyle(p: { font: { family: string; fallback?: string; letterSpacing?: string } }): CSSProperties {
-  return {
-    fontFamily: `"${p.font.family}", ${p.font.fallback ?? 'system-ui, sans-serif'}`,
-    fontFeatureSettings: 'normal',
-    fontStretch: 'normal',
-    letterSpacing: p.font.letterSpacing,
-  };
 }
 
 // Layout mirrors Figma frames 28:12 / 40:3 (organisation + geometry only):
@@ -503,7 +493,7 @@ export default function Home() {
                         }
                   }
                   colors={p.colors}
-                  titleStyle={projectTitleStyle(p)}
+                  titleStyle={titleStyle(p)}
                   titleTexture={p.font.texture}
                   mediaHref={`/project/${p.slug}`}
                   title={p.title}

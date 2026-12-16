@@ -22,11 +22,10 @@ import {
   RECENT_FOCUS,
   aspectOf,
   bySlug,
-  paletteVars,
   tileImage,
   tileSrcSet,
-  titleStyle,
 } from './showcaseContent.ts';
+import { paletteVars, titleStyle } from '../../content/projectStyle.ts';
 import './Showcase.css';
 
 const delay = (i: number, step = 0.08, base = 0): VarStyle => ({ '--d': `${(base + i * step).toFixed(2)}s` });
@@ -161,7 +160,7 @@ export function RecentShelf({ items }: { items: Project[] }) {
       <div ref={copyRef} className={`sc-shelf-wrap${inView ? ' in' : ''}`}>
         <ul className="sc-shelf" ref={shelfRef}>
           {items.map((p, i) => (
-            <li key={p.slug} style={{ ...paletteVars(p), ...delay(i, 0.25, 0.05) }}>
+            <li key={p.slug} style={{ ...paletteVars(p.colors), ...delay(i, 0.25, 0.05) }}>
               <Link className="sc-tile" to={`/project/${p.slug}`} draggable={false}>
                 {/* Cursor label on the image only; the copy keeps the dot. */}
                 <span className="sc-tile-media" data-cursor="arrow">
@@ -330,7 +329,7 @@ function FieldRow({
             {photos.map((img, j) => {
               const p = bySlug(img.slug);
               const r = aspectOf(img.src);
-              const style: VarStyle = { ...paletteVars(p), ...delay(j, 0.16), '--r': r.toFixed(3) };
+              const style: VarStyle = { ...paletteVars(p.colors), ...delay(j, 0.16), '--r': r.toFixed(3) };
               return (
                 <li key={img.src} style={style}>
                   <Link

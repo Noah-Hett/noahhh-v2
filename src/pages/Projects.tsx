@@ -15,18 +15,8 @@ import {
   yearOf,
   type FieldId,
 } from '../components/Showcase/showcaseContent.ts';
+import { paletteVars, titleStyle } from '../content/projectStyle.ts';
 import './Projects.css';
-
-// Feature/stretch reset: Project fonts render as designed, not with the
-// body's Instrument Sans stylistic sets (see .project-title).
-function titleStyle(p: Project): CSSProperties {
-  return {
-    fontFamily: `"${p.font.family}", ${p.font.fallback ?? 'system-ui, sans-serif'}`,
-    fontFeatureSettings: 'normal',
-    fontStretch: 'normal',
-    letterSpacing: p.font.letterSpacing,
-  };
-}
 
 function saveData(): boolean {
   return (
@@ -180,7 +170,7 @@ function GalleryView({ items, motionOK }: { items: Project[]; motionOK: boolean 
             to={`/project/${p.slug}`}
             className="pw-tile"
             data-cursor="arrow"
-            style={{ '--pl': p.colors.light, '--pd': p.colors.dark } as CSSProperties}
+            style={paletteVars(p.colors)}
           >
             <figure className="pw-figure">
               <CoverMedia cover={p.cover} motionOK={motionOK} />
@@ -273,7 +263,7 @@ function ListView({ items, details, motionOK }: { items: Project[]; details: boo
           <Link
             to={`/project/${p.slug}`}
             className={`pw-row${active.has(p.slug) ? ' is-active' : ''}`}
-            style={{ '--pl': p.colors.light, '--pd': p.colors.dark } as CSSProperties}
+            style={paletteVars(p.colors)}
             onMouseEnter={() => activate(p.slug)}
             onMouseLeave={() => deactivate(p.slug)}
             onFocus={() => activate(p.slug)}
