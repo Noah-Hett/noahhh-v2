@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
+import { CURSOR_ON } from '../Cursor/cursorIntent.ts';
 import { useIsMobile } from '../../utils/useIsMobile.ts';
 import { Arrow, Roll } from '../ButtonParts.tsx';
 import './ViewMore.css';
@@ -10,9 +11,11 @@ import './ViewMore.css';
 // WORK; the floater pill is portalled to document.body so no clip/transform
 // ancestor (notably ShrinkReveal) can trap its fixed positioning.
 //
-// Cells are Project photos — plain images, not links (a photo that went
-// anywhere read as "open this Project"). The see-all tile is the only
-// link: it leads to All work.
+// Cells are links to their Project, but a quick pass or click does nothing
+// (a photo that went anywhere read as "open this Project"). Only once the
+// cursor's label has opened on a photo (hover intent, components/Cursor:
+// it marks the photo CURSOR_ON) does a click open it. Taps never do (no
+// cursor on touch); keyboard and screen-reader users get plain links.
 //
 // Masonry is explicit flex columns, NOT CSS multi-column: WebKit (iOS
 // Safari) clips and mis-hit-tests clip-path/filter children inside
@@ -29,6 +32,10 @@ export type ViewMoreItem = {
   /** Thumbnail variants (`"url 480w, …"`); `src` is the fallback. */
   srcSetAvif?: string;
   srcSetWebp?: string;
+  /** Project colour pair + display face: the cursor label names the
+      photo's Project in them (components/Cursor). */
+  colors?: { light: string; dark: string };
+  font?: string;
 };
 
 // Cell width: 4 columns over the WORK gutter, 3 under 1024px.
@@ -211,7 +218,25 @@ export function ViewMore({ items, zoneRef, eager = false }: ViewMoreProps) {
           {cols.map((col, c) => (
             <div className="dock-col" key={c}>
               {col.map(({ item, index }) => (
-                <div key={item.src} className="dock-cell">
+                <Link
+                  key={item.src}
+                  to={`/project/${item.slug}`}
+                  className="dock-cell"
+                  aria-label={item.title}
+                  draggable={false}
+                  onClick={(e) => {
+                    // Pointer clicks and taps (detail > 0) only count once
+                    // the cursor label is up; keyboard Enter always does.
+                    if (e.detail > 0 && !e.currentTarget.hasAttribute(CURSOR_ON)) e.preventDefault();
+                  }}
+                  data-cursor={item.title}
+                  data-cursor-font={item.font}
+                  style={
+                    item.colors
+                      ? ({ '--pl': item.colors.light, '--pd': item.colors.dark } as CSSProperties)
+                      : undefined
+                  }
+                >
                   <picture>
                     {item.srcSetAvif && <source type="image/avif" srcSet={item.srcSetAvif} sizes={THUMB_SIZES} />}
                     {item.srcSetWebp && <source type="image/webp" srcSet={item.srcSetWebp} sizes={THUMB_SIZES} />}
@@ -235,7 +260,7 @@ export function ViewMore({ items, zoneRef, eager = false }: ViewMoreProps) {
                       style={{ transitionDelay: `${(index * 0.08).toFixed(2)}s` }}
                     />
                   </picture>
-                </div>
+                </Link>
               ))}
               {c === tileCol && (
                 <Link className="dock-tile" to="/projects">

@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation, useNavigationType, useParams
 import SiteHeader from './components/SiteHeader/SiteHeader.tsx';
 import SiteFooter from './components/SiteFooter/SiteFooter.tsx';
 import PageTransition from './components/PageTransition/PageTransition.tsx';
+import Cursor from './components/Cursor/Cursor.tsx';
 import ProjectErrorBoundary from './components/ProjectErrorBoundary.tsx';
 import { prefersReducedMotion } from './utils/reducedMotion.ts';
 import Home from './pages/Home.tsx';
@@ -111,6 +112,7 @@ export function Shell() {
 
   return (
     <>
+      <Cursor />
       <SiteHeader />
       <PageTransition location={location} action={navigationType} preload={preloadForPathname}>
         {(displayLocation, active) => (

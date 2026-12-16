@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { coverWebp, projects, type Project, type ProjectCover } from '../content/projects.ts';
 import { useProjectFonts } from '../components/blocks/useProjectChrome.ts';
 import { prefersReducedMotion } from '../utils/reducedMotion.ts';
 import { useLazyVideo } from '../utils/useLazyVideo.ts';
 import ChoiceGroup from '../components/ChoiceGroup.tsx';
+import Dotted from '../components/Dotted.tsx';
+import {
+  DISCIPLINE,
+  FIELDS,
+  PROJECT_FIELDS,
+  isField,
+  newestFirst,
+  yearOf,
+  type FieldId,
+} from '../components/Showcase/showcaseContent.ts';
 import './Projects.css';
 
 // Feature/stretch reset: Project fonts render as designed, not with the
@@ -160,14 +170,15 @@ function CoverVideo({ cover }: { cover: Extract<ProjectCover, { kind: 'video' }>
 
 // Gallery: tessellated masonry, native aspect ratios, Project name slides
 // up over the image bottom on hover/focus (Project's own display face).
-function GalleryView({ motionOK }: { motionOK: boolean }) {
+function GalleryView({ items, motionOK }: { items: Project[]; motionOK: boolean }) {
   return (
     <ul className="pw-gallery">
-      {projects.map((p) => (
+      {items.map((p) => (
         <li key={p.slug} className="pw-cell">
           <Link
             to={`/project/${p.slug}`}
             className="pw-tile"
+            data-cursor="arrow"
             style={{ '--pl': p.colors.light, '--pd': p.colors.dark } as CSSProperties}
           >
             <figure className="pw-figure">
@@ -198,7 +209,7 @@ function GalleryView({ motionOK }: { motionOK: boolean }) {
 // linger), so every sweep runs whole and wipes cascade row-to-row.
 const ENTER_MS = 1050;
 
-function ListView({ motionOK }: { motionOK: boolean }) {
+function ListView({ items, details, motionOK }: { items: Project[]; details: boolean; motionOK: boolean }) {
   // A set, not a single slug: a fast wipe leaves earlier rows finishing
   // their sweep while the new row starts its own (cascade, not cut-off).
   const [active, setActive] = useState<ReadonlySet<string>>(new Set());
@@ -251,9 +262,12 @@ function ListView({ motionOK }: { motionOK: boolean }) {
     );
   };
 
+  // One type size for every row, set by the longest title shown, so the
+  // longest still fits on one line beside its preview (Projects.css).
+  const longest = Math.max(...items.map((p) => p.title.length), 4);
   return (
-    <ol className="pw-list">
-      {projects.map((p) => (
+    <ol className={`pw-list${details ? ' has-details' : ''}`} style={{ '--chars': longest } as CSSProperties}>
+      {items.map((p) => (
         <li key={p.slug} className="pw-item">
           <Link
             to={`/project/${p.slug}`}
@@ -266,10 +280,17 @@ function ListView({ motionOK }: { motionOK: boolean }) {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) deactivate(p.slug);
             }}
           >
-            <span className="pw-name">{p.title}</span>
-            <span className="pw-preview" aria-hidden="true">
-              <CoverMedia cover={p.cover} active={active.has(p.slug)} motionOK={motionOK} />
+            <span className="pw-line">
+              <span className="pw-name">{p.title}</span>
+              <span className="pw-preview" aria-hidden="true">
+                <CoverMedia cover={p.cover} active={active.has(p.slug)} motionOK={motionOK} />
+              </span>
             </span>
+            {details && (
+              <span className="pw-details">
+                <Dotted items={[...(DISCIPLINE[p.slug] ?? []), yearOf(p)]} />
+              </span>
+            )}
           </Link>
         </li>
       ))}
@@ -278,47 +299,90 @@ function ListView({ motionOK }: { motionOK: boolean }) {
 }
 
 // Both views read the same manifest — a toggle, not two pages. The
-// choice persists in localStorage so coming back (refresh, back-nav,
-// header link) lands on the last-used view.
-const VIEW_KEY = 'pw-view';
-const VIEW_OPTIONS: { value: 'gallery' | 'list'; label: string }[] = [
+// gallery keeps the manifest's order (its masonry flows down the columns,
+// so the order is the layout); the list runs newest first. The view and
+// Details choices persist in localStorage so coming back (refresh,
+// back-nav, header link) lands where you left; the field filter lives in
+// the URL (?d=hardware) so the home Fields rows can link into it.
+type View = 'gallery' | 'list';
+type Detail = 'off' | 'on';
+
+const VIEW_OPTIONS: { value: View; label: string }[] = [
   { value: 'gallery', label: 'Gallery' },
   { value: 'list', label: 'List' },
 ];
+const FIELD_OPTIONS: { value: 'all' | FieldId; label: string }[] = [
+  { value: 'all', label: 'All' },
+  ...FIELDS.map((f) => ({ value: f.id, label: f.name })),
+];
+const DETAIL_OPTIONS: { value: Detail; label: string }[] = [
+  { value: 'off', label: 'Off' },
+  { value: 'on', label: 'On' },
+];
+
+function useStored<T extends string>(key: string, allowed: readonly T[], fallback: T) {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const v = window.localStorage.getItem(key) as T | null;
+      return v && allowed.includes(v) ? v : fallback;
+    } catch {
+      // Storage blocked (private mode, strict settings): default.
+      return fallback;
+    }
+  });
+  const set = (next: T): void => {
+    setValue(next);
+    try {
+      window.localStorage.setItem(key, next);
+    } catch {
+      // Private mode etc: the choice just doesn't persist.
+    }
+  };
+  return [value, set] as const;
+}
 
 export default function Projects() {
   // Gallery captions render in each Project's display face (same as the
   // Home Selected cards) — the faces load with this page.
   useProjectFonts(projects);
   const motionOK = useMotionSafeVideo();
-  const [view, setView] = useState<'gallery' | 'list'>(() => {
-    try {
-      return window.localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'gallery';
-    } catch {
-      // Storage blocked (private mode, strict settings): default view.
-      return 'gallery';
-    }
-  });
-  const pick = (next: 'gallery' | 'list'): void => {
-    setView(next);
-    try {
-      window.localStorage.setItem(VIEW_KEY, next);
-    } catch {
-      // Private mode etc: selection just doesn't persist.
-    }
+  const [view, setView] = useStored<View>('pw-view', ['gallery', 'list'], 'gallery');
+  const [detail, setDetail] = useStored<Detail>('pw-details', ['off', 'on'], 'off');
+  const [params, setParams] = useSearchParams();
+  const raw = params.get('d');
+  const field: 'all' | FieldId = isField(raw) ? raw : 'all';
+  const pickField = (next: 'all' | FieldId): void => {
+    const p = new URLSearchParams(params);
+    if (next === 'all') p.delete('d');
+    else p.set('d', next);
+    setParams(p, { replace: true, preventScrollReset: true });
   };
+  const inField = field === 'all' ? projects : projects.filter((p) => PROJECT_FIELDS[p.slug]?.includes(field));
+
   return (
     <main className="page page-projects pw">
       <title>All work</title>
       <h1 className="pw-sr">All projects</h1>
-      <ChoiceGroup
-        className="pw-toggle"
-        label="View"
-        options={VIEW_OPTIONS}
-        value={view}
-        onChange={pick}
-      />
-      {view === 'gallery' ? <GalleryView motionOK={motionOK} /> : <ListView motionOK={motionOK} />}
+      <div className="pw-controls">
+        <ChoiceGroup className="pw-toggle" label="View" options={VIEW_OPTIONS} value={view} onChange={setView} />
+        <div className="pw-filters">
+          <div className="pw-filter">
+            <span className="pw-filter-label" aria-hidden="true">Field</span>
+            <ChoiceGroup label="Field" options={FIELD_OPTIONS} value={field} onChange={pickField} />
+          </div>
+          {view === 'list' && (
+            <div className="pw-filter">
+              <span className="pw-filter-label" aria-hidden="true">Details</span>
+              <ChoiceGroup label="Details" options={DETAIL_OPTIONS} value={detail} onChange={setDetail} />
+            </div>
+          )}
+        </div>
+      </div>
+      {view === 'gallery' ? (
+        <GalleryView items={inField} motionOK={motionOK} />
+      ) : (
+        <ListView items={newestFirst(inField)} details={detail === 'on'} motionOK={motionOK} />
+      )}
     </main>
   );
 }

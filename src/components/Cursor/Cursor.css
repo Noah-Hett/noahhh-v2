@@ -1,0 +1,80 @@
+/* Cursor companion (Cursor.tsx): a dot trailing the system cursor, which
+   stays. Only drawn once JS has confirmed a fine pointer and set
+   html.has-cursor-dot; touch never sees it. */
+
+.cur {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  /* Above the header and the page-transition cover. */
+  z-index: 1000;
+  pointer-events: none;
+  will-change: transform;
+  --cur-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+html.has-cursor-dot .cur { display: block; }
+
+/* The one shape that morphs: dot → label box. Width / height are
+   set inline for the label (measured text). */
+.cur-box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  /* A share of the box, not a large px value: 999px only starts to look
+     less round right at the end of the grow, so the corners went square
+     well after the size. 50% -> 0 eases in step with the width / height. */
+  border-radius: 50%;
+  background: var(--cur-bg);
+  color: var(--cur-ink);
+  transform: translate(-50%, -50%);
+  transition:
+    width 0.8s var(--cur-ease),
+    height 0.8s var(--cur-ease),
+    transform 0.8s var(--cur-ease),
+    border-radius 0.8s var(--cur-ease),
+    background-color 0.35s var(--cur-ease),
+    opacity 0.25s var(--cur-ease);
+}
+.cur-text {
+  font-size: 15px;
+  line-height: 1;
+  font-feature-settings: normal;
+  font-stretch: normal;
+  opacity: 0;
+  transition: opacity 0.2s var(--cur-ease);
+}
+
+/* Resting dot: a quiet companion, not the cursor. */
+.cur[data-state='dot'] .cur-box {
+  background: var(--cursor-dot);
+  opacity: var(--cursor-dot-opacity);
+}
+
+/* Label: opens down-right from the dot into a square-cornered box. */
+.cur[data-state='label'] .cur-box {
+  transform: translate(0, 0);
+  border-radius: 0%;
+}
+.cur[data-state='label'] .cur-text {
+  opacity: 1;
+  transition-delay: 0.2s;
+}
+
+.cur[data-state='hidden'] .cur-box {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cur-box,
+  .cur-text { transition-duration: 0.01s; transition-delay: 0s; }
+}

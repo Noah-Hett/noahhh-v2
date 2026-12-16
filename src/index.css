@@ -10,6 +10,7 @@
 @import './styles/fonts.css';
 @import './styles/tokens.css';
 @import './styles/buttons.css';
+@import './styles/separator.css';
 *, *::before, *::after {
   box-sizing: border-box;
 }

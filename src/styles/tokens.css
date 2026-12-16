@@ -2,8 +2,9 @@
    Source: Figma noahhh.com-2 (1DNladUhdgvJVKtqUIlPcY)
    Light frame 155:12 / dark frame 155:69, approved mapping:
      bg:            #e0dcdc (light) <-> #262626 (dark)  [Figma var --bg-primary, light only]
-     gradient end:  #f8f8f8 (light) <-> #000000 (dark) [stop 11.481% in Figma;
-                    light softened from #ffffff so the WORK band is off-white]
+     gradient end:  #f8f8f8 (light) <-> #141414 (dark) [stop 11.481% in Figma;
+                    softened from #ffffff / #000000 so the WORK band is off-white
+                    / soft black; dark goes further, pure black was too stark]
      text primary:  #262626 (light) <-> #ffffff (dark)
      text secondary:#000000 (light) <-> #ffffff (dark)
    Rules:
@@ -31,6 +32,10 @@
   --surface-wash: #f8f8f8;
   --text-primary: var(--clay-ink);
   --text-secondary: #000000;
+  /* Resting cursor dot (components/Cursor): pure white in light mode, a
+     faint ink in dark. */
+  --cursor-dot: #ffffff;
+  --cursor-dot-opacity: 1;
   /* Reduced-contrast accent (LONDON, WORK title): the primary ink at half
      strength, so it follows light/dark automatically — no new hex. */
   --text-muted: color-mix(in srgb, var(--text-primary) 50%, transparent);
@@ -108,10 +113,12 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --surface-page: var(--clay-ink);
-    --surface-wash: #000000;
+    --surface-wash: #141414;
     --text-primary: #ffffff;
     --text-secondary: #ffffff;
     --artwork: var(--clay-bg);
+    --cursor-dot: var(--text-primary);
+    --cursor-dot-opacity: 0.45;
   }
 }
 

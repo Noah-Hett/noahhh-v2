@@ -47,6 +47,32 @@ advice): junior portfolios look alike; show one piece taken end to end;
 case studies without outcomes are a dealbreaker; name your role; 2–4
 strong case studies up front.
 
+## Decisions so far (Dec 2026)
+
+- Featured cards stay for video projects; photo projects are shown other
+  ways (no photo variant of the card). Video-only leaves Gizmophone and
+  Busk Radio (mauve's card video is portrait, so it doesn't fit the card).
+- One shelf, for Recent — not a shelf per field (too much).
+- Named index belongs on All work: adapt the existing List view
+  (discipline, year, outcome, hover preview), not the home page.
+- Capability rows: concept liked, but must be expressive, not a table.
+- Home is a combination: featured cards + Recent shelf + one or two more.
+- Cut: In the making strip; Outcomes strip (too braggy / software-company).
+- Kept: Recent (practical); Fields (was "What I do", then "Disciplines":
+  typographic, breaks up the page), trimmed to the field names + its
+  projects, with no layout movement. Each field name links to All work
+  filtered to it (`/projects?d=…`).
+- Chosen order (Dec 16): featured cards (video only, stacked) → Recent
+  (4 newest, tall cropped covers on project colour) → Fields → collage.
+  IC Hack 26 left the featured cards (selected: false).
+- All work (Dec 16): left-aligned controls; Field filter on both views;
+  List runs newest first with a Details on/off line (discipline + year);
+  Gallery keeps the manifest order. No sort control.
+- Cursor (Dec 16): a dot trailing the native cursor inside the hero and
+  WORK only; over images it opens a label in the Project's colour, after
+  a hover-intent delay. Collage photos open their Project only once the
+  label is up.
+
 ## Structural ideas (home page)
 
 - **Variation in the featured cards.** One card format for every cover

@@ -20,13 +20,36 @@
   border: 0;
 }
 
-/* Centered Gallery / List toggle: the shared choice group (a dot slides
-   to the selected view; components/ChoiceGroup.tsx, styles/buttons.css).
-   Margins beat the .page rhythm so the toggle sits tight under the bar. */
+/* Controls, left-aligned: the Gallery / List toggle, and under it the
+   filters (Field always; Details in the list). All shared choice
+   groups (a dot slides to the selected option; components/ChoiceGroup.tsx,
+   styles/buttons.css). Margins beat the .page rhythm so the toggle sits
+   tight under the bar. */
+.pw-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 40px;
+}
 .pw-toggle {
-  justify-content: center;
-  margin-top: 0;
-  margin-bottom: 32px;
+  justify-content: flex-start;
+  margin: 0;
+}
+.pw-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 48px;
+}
+.pw-filter {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.pw-filter-label { color: var(--text-muted); }
+.pw-filter .choice {
+  flex-wrap: wrap;
+  gap: 6px 24px;
 }
 
 .pw a:focus-visible {
@@ -114,6 +137,12 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  /* Rows size to the list width (cqi) and the longest title shown
+     (--chars, set inline): ~0.66em per uppercase letter plus room for
+     the preview beside it (--pv, in em), so long names still fit on one
+     line instead of running off the page. */
+  container-type: inline-size;
+  --pv: 2.4;
 }
 
 .pw-row {
@@ -124,13 +153,12 @@
      line (see nowrap on .pw-name + the 10rem cap). fit-content so the
      wash hugs title + preview instead of the full content width. */
   display: flex;
-  justify-content: flex-start;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   width: fit-content;
   max-width: 100%;
-  gap: 0.25em;
   padding: 0.1em 0.15em;
-  font-size: clamp(3rem, 11vw, 10rem);
+  font-size: clamp(2rem, calc(100cqi / (var(--chars, 10) * 0.66 + var(--pv))), 10rem);
   color: var(--text-primary);
   text-decoration: none;
   /* Flip pair arrives inline per row/tile (--pl/--pd from projects.ts):
@@ -154,14 +182,23 @@
   transition-delay: 0.15s;
 }
 
+/* Title + preview on one line. */
+.pw-line {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  max-width: 100%;
+}
+
 /* Normal site styling — body weight/stretch/features inherited, only
-   uppercase + tight leading for the row scale. One line, locked: never
-   wraps, so the preview always trails the final word. */
+   uppercase + tight leading for the row scale. Sized to fit one line
+   (.pw-list); if a face runs wider than expected it wraps rather than
+   overflowing, and the preview still trails it. */
 .pw-name {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   text-transform: uppercase;
   line-height: 0.95;
-  white-space: nowrap;
   transition: color 0.9s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: 0.15s;
 }
@@ -198,10 +235,26 @@
   transition-delay: 0s;
 }
 
-.pw-row.is-active .pw-name {
+.pw-row.is-active .pw-name,
+.pw-row.is-active .pw-details {
   color: var(--row-ink);
   transition-delay: 0s;
 }
+
+/* Details on: discipline and year under the title, small,
+   in the row so the wash covers them too. */
+.pw-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.5em 0 0.25em;
+  font-size: clamp(0.95rem, 1.05vw, 1.25rem);
+  line-height: 1.2;
+  color: var(--text-muted);
+  transition: color 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 0.15s;
+}
+.pw-list.has-details .pw-item + .pw-item { margin-top: 0.4rem; }
 
 .pw-row.is-active .pw-preview {
   opacity: 1;
@@ -230,29 +283,49 @@
     margin-bottom: 24px;
   }
 
-  /* Inline: title + thumb share one line — type scales down so the
-     longest title still fits beside its preview. */
+  /* Filters stay on one line: the options scroll sideways past the
+     screen edge (like the home shelves) instead of wrapping. */
+  .pw-filters,
+  .pw-filter {
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .pw-filters { flex-direction: column; align-items: stretch; width: 100%; }
+  .pw-filter .choice {
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    white-space: nowrap;
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+  }
+  .pw-filter .choice::-webkit-scrollbar { display: none; }
+  .pw-filter .btn-choice { flex: none; }
+
+  /* Phones: no thumbnails; every row is its Project colour bar, title
+     in the Project ink, sized so the longest title fits the width. */
+  .pw-list { --pv: 0.4; }
   .pw-row {
-    font-size: clamp(1.75rem, 10vw, 4rem);
-    gap: 0.25em;
+    font-size: clamp(1.5rem, calc(100cqi / (var(--chars, 10) * 0.66 + var(--pv))), 4rem);
+    width: 100%;
+    padding: 0.18em 0.2em 0.14em;
   }
-
-  /* Touch rows stay neutral — no colour wash, no ink swap. */
+  .pw-item + .pw-item { margin-top: 4px; }
   .pw-row::before {
-    display: none;
-  }
-
-  .pw-preview {
-    height: 0.86em;
-    opacity: 1;
-    clip-path: none;
     transform: none;
-    pointer-events: none;
+    transition: none;
   }
-
-  .pw-preview img,
-  .pw-preview video {
-    max-width: 38vw;
+  .pw-name,
+  .pw-details {
+    color: var(--row-ink);
+    transition: none;
+  }
+  .pw-details { opacity: 0.8; }
+  .pw-preview {
+    display: none;
   }
 }
 
@@ -291,12 +364,6 @@
   }
 }
 
-/* Reduced-motion + phones: previews stay visible (stacked thumbs). */
-@media (prefers-reduced-motion: reduce) and (max-width: 800px) {
-  .pw-row:not(.is-active) .pw-preview {
-    opacity: 1;
-  }
-}
 
 /* Transparent device loop (image cover cardVideo): in the gallery it
    sits centred on the Project wash in a 4:5 tile, so a tall phone never
