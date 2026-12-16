@@ -19,7 +19,7 @@
 // Output paths: /projects -> dist/projects.html, /project/x ->
 // dist/project/x.html. Cloudflare Pages serves those at the extensionless
 // URL, and static files win over the /* SPA fallback in _redirects.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -39,7 +39,30 @@ function setMeta(html, selector, value) {
   return html.replace(re, `$1${escapeAttr(value)}$2`);
 }
 
-function page(template, route, body) {
+/**
+ * <link> tags for a route's lazy chunk: the chunk, its non-entry imports and their CSS, from Vite's build
+ * manifest. Without them the browser only finds the route's code after the main bundle has run.
+ */
+function routePreloads(manifest, module) {
+  if (!module) return '';
+  if (!manifest[module]) throw new Error(`prerender: ${module} is not a chunk in the build manifest`);
+  const js = new Set();
+  const css = new Set();
+  const walk = (key) => {
+    const chunk = manifest[key];
+    if (!chunk || chunk.isEntry || js.has(chunk.file)) return;
+    js.add(chunk.file);
+    chunk.css?.forEach((f) => css.add(f));
+    chunk.imports?.forEach(walk);
+  };
+  walk(module);
+  return (
+    [...css].map((f) => `    <link rel="stylesheet" crossorigin href="/${f}">\n`).join('') +
+    [...js].map((f) => `    <link rel="modulepreload" crossorigin href="/${f}">\n`).join('')
+  );
+}
+
+function page(template, route, body, preloads) {
   const url = SITE + route.path;
   let html = template;
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeText(route.title)}</title>`);
@@ -51,7 +74,8 @@ function page(template, route, body) {
   html = setMeta(html, 'name="twitter:description"', route.description);
   html = html.replace(
     '</head>',
-    `  <link rel="canonical" href="${url}" />\n` +
+    preloads +
+      `  <link rel="canonical" href="${url}" />\n` +
       `    <style>#root[data-prerendered]{visibility:hidden}</style>\n  </head>`,
   );
   // React 19 hoists each page's <title>/<meta>/<link> into the stream;
@@ -83,6 +107,8 @@ const vite = await createServer({
 try {
   const { routes, render } = await vite.ssrLoadModule('/src/entry-prerender.tsx');
   const template = await readFile(join(dist, 'index.html'), 'utf8');
+  const manifestFile = join(dist, '.vite', 'manifest.json');
+  const manifest = JSON.parse(await readFile(manifestFile, 'utf8'));
   const all = routes();
 
   for (const route of all) {
@@ -90,7 +116,7 @@ try {
     if (!body.includes('<main')) throw new Error(`prerender: ${route.path} rendered no <main>`);
     const file = outFile(route.path);
     await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, page(template, route, body));
+    await writeFile(file, page(template, route, body, routePreloads(manifest, route.module)));
     console.log(`prerender  ${route.path}  ->  ${file.slice(root.length + 1)}`);
   }
 
@@ -101,6 +127,8 @@ try {
     all.map((r) => `  <url><loc>${SITE}${r.path}</loc><lastmod>${today}</lastmod></url>`).join('\n') +
     '\n</urlset>\n';
   await writeFile(join(dist, 'sitemap.xml'), sitemap);
+  // Build-only: don't publish the manifest with the site.
+  await rm(join(dist, '.vite'), { recursive: true, force: true });
   console.log(`prerender  sitemap.xml  (${all.length} urls)`);
 } finally {
   await vite.close();
