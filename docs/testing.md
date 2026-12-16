@@ -24,3 +24,11 @@ Two runners, kept deliberately small.
 
 These tests guard behaviour that only exists in the build: the prerendered snapshot before JS runs, route
 preloads on a cold load, hydration, layout shift, focus styles and contrast (axe-core).
+
+## Lint and format
+
+- `npm run lint`: ESLint with only the React hook rules (`rules-of-hooks` errors, `exhaustive-deps` warns).
+  Types and unused code are `tsc -b`'s job (part of `npm run build`).
+- `npm run format` / `npm run format:check`: Prettier, single quotes, 120 wide (`.prettierrc`). The existing
+  code hasn't been reformatted yet, so `format:check` currently reports most files; format files as you touch
+  them, or in one dedicated commit.

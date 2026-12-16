@@ -412,6 +412,8 @@ export function DotGrid({
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+  // isDark isn't read inside: it's the signal to re-read the --artwork token after a theme flip.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const ink = useMemo<RGB>(() => inkProp ?? artworkRGB(), [inkProp, isDark]);
   const [baseAlpha, alphaRange] = isDark ? DARK_ALPHA : LIGHT_ALPHA;
 
