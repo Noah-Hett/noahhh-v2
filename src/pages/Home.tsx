@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { prefersReducedMotion } from '../utils/reducedMotion.ts';
 import { getSelected, challengeOf, coverSrcSet, coverWebp, coverWebpSrcSet, projects, type Project } from '../content/projects.ts';
@@ -7,7 +7,8 @@ import { documentScrollTimeline, scrollRamp } from '../utils/scrollTimeline.ts';
 import { useProjectFonts } from '../components/blocks/useProjectChrome.ts';
 import { ViewMore, type ViewMoreItem } from '../components/ViewMore/ViewMore.tsx';
 import { ExperienceDiagram } from '../components/ExperienceDiagram/ExperienceDiagram.tsx';
-import { useInView } from '../components/ExperienceDiagram/useInView.ts';
+import { useInView } from '../utils/useInView.ts';
+import { useReachedOnce } from '../utils/useReachedOnce.ts';
 import { DotGrid } from '../components/DotGrid/DotGrid.tsx';
 import ShrinkReveal from '../components/ShrinkReveal/ShrinkReveal.tsx';
 import ContactSection from '../components/ContactSection/ContactSection.tsx';
@@ -15,6 +16,7 @@ import HeroArt from '../components/HeroArt/HeroArt.tsx';
 import { Arrow, Roll } from '../components/ButtonParts.tsx';
 import { Fields, RecentShelf } from '../components/Showcase/Showcase.tsx';
 import { DISCIPLINE, newestFirst } from '../components/Showcase/showcaseContent.ts';
+import { titleStyle } from '../content/projectStyle.ts';
 import './Home.css';
 
 // DotGrid ink resolves live from the --artwork token inside the component
@@ -25,10 +27,13 @@ import './Home.css';
 // do the work). Module flag — not sessionStorage — so a reload re-arms it.
 let homeIntroPlayed = false;
 
-// Longest wait before the intro plays regardless (slow network), and the
-// intro's length (Home.css: the portrait's 0.05s delay + 1.7s rise is the
-// longest leg) after which below-the-fold loading starts.
-const INTRO_GATE_MAX = 1200;
+// INTRO_GATE_MAX: longest wait before the intro plays regardless (slow
+// network). Was 1200 ms; 300 ms keeps a stalled portrait or face from
+// holding the hero empty for over a second (a portrait that lands later
+// simply appears in place). INTRO_DURATION: the intro's length (Home.css:
+// the portrait's 0.05s delay + 1.7s rise is the longest leg), after which
+// below-the-fold loading starts.
+const INTRO_GATE_MAX = 300;
 const INTRO_DURATION = 1800;
 
 // Resolves on the next idle period (setTimeout fallback where
@@ -41,7 +46,10 @@ function idle(): Promise<void> {
 }
 
 function shouldSkipIntro(hash: string): boolean {
-  if (typeof window === 'undefined') return true;
+  // Prerender: the snapshot is the intro's pending frame, so the client's
+  // first render matches it and the intro plays over it (index.html's
+  // <noscript> style shows the end state when JS is off).
+  if (typeof window === 'undefined') return false;
   if (prefersReducedMotion()) return true;
   // Hash landing (e.g. a shared /#contact link): the hero is off-screen
   // once ScrollManager jumps, so don't hold content for an unseen cascade.
@@ -117,7 +125,7 @@ function projectImages(p: Project): ViewMoreItem[] {
       width: img.width,
       height: img.height,
       colors: p.colors,
-      font: projectTitleStyle(p).fontFamily,
+      font: titleStyle(p).fontFamily,
     });
   };
   if (p.cover.kind === 'image') add(p.cover);
@@ -174,17 +182,6 @@ function firstSentence(text: string): string {
   return (match ? match[0] : text).trim();
 }
 
-// Feature/stretch reset: Project fonts render as designed, not with the
-// body's Instrument Sans stylistic sets (see .project-title).
-function projectTitleStyle(p: { font: { family: string; fallback?: string; letterSpacing?: string } }): CSSProperties {
-  return {
-    fontFamily: `"${p.font.family}", ${p.font.fallback ?? 'system-ui, sans-serif'}`,
-    fontFeatureSettings: 'normal',
-    fontStretch: 'normal',
-    letterSpacing: p.font.letterSpacing,
-  };
-}
-
 // Layout mirrors Figma frames 28:12 / 40:3 (organisation + geometry only):
 // hero (copy / art / photo) → transition band → WORK + 3 Selected bands.
 // Copy words come from Figma; type styling stays unstyled until style handoff.
@@ -224,7 +221,7 @@ export default function Home() {
   // final. Watches the card list (not the WORK section, whose top is
   // within a screen of the fold on desktop) with a half-screen lead.
   const cardsRef = useRef<HTMLDivElement>(null);
-  const [workNear, setWorkNear] = useState(false);
+  const workNear = useReachedOnce(cardsRef, '50% 0px');
   useEffect(() => {
     if (!settled) return;
     // The featured cards' faces only; the rest wait for the sections
@@ -235,19 +232,6 @@ export default function Home() {
     // `selected` is derived from the static manifest; settle runs once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settled]);
-  useEffect(() => {
-    const work = cardsRef.current;
-    if (!work || workNear) return;
-    if (!('IntersectionObserver' in window)) {
-      setWorkNear(true);
-      return;
-    }
-    const obs = new IntersectionObserver(([e]) => e.isIntersecting && setWorkNear(true), {
-      rootMargin: '50% 0px',
-    });
-    obs.observe(work);
-    return () => obs.disconnect();
-  }, [workNear]);
   useProjectFonts(workNear ? selected : undefined);
 
   // Every other Project's face (Recent titles, Fields and collage labels)
@@ -255,20 +239,7 @@ export default function Home() {
   // screen and a half, so a visitor who stops at the top never downloads
   // them (~300 KB of full font files).
   const restRef = useRef<HTMLDivElement>(null);
-  const [restNear, setRestNear] = useState(false);
-  useEffect(() => {
-    const el = restRef.current;
-    if (!el || restNear) return;
-    if (!('IntersectionObserver' in window)) {
-      setRestNear(true);
-      return;
-    }
-    const obs = new IntersectionObserver(([e]) => e.isIntersecting && setRestNear(true), {
-      rootMargin: '0px 0px 150% 0px',
-    });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [restNear]);
+  const restNear = useReachedOnce(restRef, '0px 0px 150% 0px');
   useProjectFonts(restNear ? REST : undefined);
 
   // Intro gate: on a cold first visit the browser is still compiling the
@@ -404,13 +375,18 @@ export default function Home() {
     <main className={introIn ? 'home intro-in' : 'home intro-pending'}>
       <title>Noah Hett</title>
       <section className="hero" aria-label="About" data-cursor-zone>
+        {/* The page's h1 for heading navigation; the visible name is in the sentence below. */}
+        <h1 className="sr-only">Noah Hett</h1>
         <DotGrid gap={48} />
         <div className="hero-art" ref={artRef}>
           <HeroArt className="hero-art-svg" />
         </div>
         <div className="hero-grid">
           <div className="hero-copy" ref={copyRef}>
-            <p className="rv hero-lead" aria-label={HERO_LEAD}>
+            {/* aria-label isn't read on a <p>, and the animated words are aria-hidden, so screen readers get
+                a hidden plain copy of the sentence instead. */}
+            <p className="rv hero-lead">
+              <span className="sr-only">{HERO_LEAD}</span>
               <span className="hero-lead-words" aria-hidden="true">
                 {HERO_LEAD_WORDS.map((w, i) => (
                   <Fragment key={`${w}-${i}`}>
@@ -492,7 +468,7 @@ export default function Home() {
                         }
                   }
                   colors={p.colors}
-                  titleStyle={projectTitleStyle(p)}
+                  titleStyle={titleStyle(p)}
                   titleTexture={p.font.texture}
                   mediaHref={`/project/${p.slug}`}
                   title={p.title}
@@ -539,7 +515,10 @@ export default function Home() {
               </p>
               <div className="rv rv-d3">
                 <div className="rv-inner">
-                  <div className="xd-skills" aria-label="Skills">
+                  {/* Focusable so keyboard users can pause the loop (it
+                      pauses on :focus-within, like hover); a region so the
+                      Skills name is read. */}
+                  <div className="xd-skills" role="region" aria-label="Skills" tabIndex={0}>
                     <div className="xd-skills-track">
                       {SUMMARY_SKILLS.map((s) => (
                         <span key={s}>{s}</span>

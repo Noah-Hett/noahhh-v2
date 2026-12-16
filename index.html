@@ -27,6 +27,19 @@
       }
     </script>
 
+    <!-- No JS: the prerendered snapshot is the intro's pending frame and
+         the reveals wait for observers that never run, so show every end
+         state. Keep in step with the hidden states in Home.css,
+         SiteHeader.css and the .rv-inner reveals (e2e/boot.spec.ts). -->
+    <noscript>
+      <style>
+        .rv-inner, .wmask-inner, .home .hero-photo-wrap .hero-photo { transform: none !important; }
+        .home.intro-pending .hero-art-svg { transform: scaleY(-1) !important; }
+        .home.intro-pending .hero .dot-grid { opacity: 1 !important; }
+        .site-header.load-play .nav-mask > * { animation: none !important; }
+      </style>
+    </noscript>
+
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 

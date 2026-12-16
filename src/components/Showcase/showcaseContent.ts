@@ -1,15 +1,13 @@
 // Content for the home Recent shelf and Fields, and the All work filter.
 // The wording (discipline lines, field names) is a first draft for Noah to
 // rewrite.
-import type { CSSProperties } from 'react';
-import type { VarStyle } from '../blocks/cssVars.ts';
-import { challengeOf, projects, type Project } from '../../content/projects.ts';
+import { challengeOf, projects, type Project, type ProjectSlug } from '../../content/projects.ts';
 
 /** Recent card crop: where each cover sits in the tall card (CSS
     object-position). Picked per image so the crop keeps what explains the
     Project rather than the middle: mauve's phone, PanelCal's day columns
     and the stack, the product in hand for the photos. Unlisted = centre. */
-export const RECENT_FOCUS: Record<string, string> = {
+export const RECENT_FOCUS: Partial<Record<ProjectSlug, string>> = {
   panelcal: '36% 50%',
   mauve: '100% 50%',
   thermes: '44% 50%',
@@ -22,7 +20,7 @@ export const RECENT_FOCUS: Record<string, string> = {
 
 /** Short discipline line per Project (draft; from each meta.scope).
     Rendered with the site's dot between parts (components/Dotted.tsx). */
-export const DISCIPLINE: Record<string, string[]> = {
+export const DISCIPLINE: Record<ProjectSlug, string[]> = {
   gizmophone: ['Electronics', 'Interaction'],
   'busk-radio': ['Human-centred design', 'UI'],
   'ic-hack-26': ['Brand identity', 'Merch'],
@@ -51,7 +49,7 @@ export function aspectOf(src: string): number {
   return 4 / 3;
 }
 
-export function bySlug(slug: string): Project {
+export function bySlug(slug: ProjectSlug): Project {
   const p = projects.find((x) => x.slug === slug);
   if (!p) throw new Error(`showcaseContent: unknown slug ${slug}`);
   return p;
@@ -84,20 +82,6 @@ export function tileSrcSet(p: Project): string | undefined {
   return set?.map((s) => `${s.src} ${s.width}w`).join(', ');
 }
 
-export function titleStyle(p: Project): CSSProperties {
-  return {
-    fontFamily: `"${p.font.family}", ${p.font.fallback ?? 'system-ui, sans-serif'}`,
-    fontFeatureSettings: 'normal',
-    fontStretch: 'normal',
-    letterSpacing: p.font.letterSpacing,
-  };
-}
-
-/** Per-Project palette as custom properties (light / dark pair). */
-export function paletteVars(p: Project): VarStyle {
-  return { '--pl': p.colors.light, '--pd': p.colors.dark };
-}
-
 /** The four fields (home Fields rows, the All work filter). */
 export const FIELDS = [
   { id: 'hardware', name: 'Hardware' },
@@ -107,9 +91,9 @@ export const FIELDS = [
 ] as const;
 export type FieldId = (typeof FIELDS)[number]['id'];
 
-/** Which fields each Project counts towards (the All work filter). A new
-    Project with no entry shows under All only. */
-export const PROJECT_FIELDS: Record<string, FieldId[]> = {
+/** Which fields each Project counts towards (the All work filter). Every
+    Project needs an entry (the type enforces it); [] shows it under All only. */
+export const PROJECT_FIELDS: Record<ProjectSlug, FieldId[]> = {
   gizmophone: ['hardware', 'interaction'],
   'busk-radio': ['interaction', 'app-service'],
   'ic-hack-26': ['brand'],
@@ -134,7 +118,7 @@ export function yearOf(p: Project): string {
     around it instead of straight on the page. */
 export interface FieldPhoto {
   src: string;
-  slug: string;
+  slug: ProjectSlug;
   framed?: boolean;
 }
 

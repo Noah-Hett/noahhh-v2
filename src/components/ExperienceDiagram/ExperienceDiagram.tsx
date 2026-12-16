@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import './ExperienceDiagram.css';
-import { useInView } from './useInView';
+import { useInView } from '../../utils/useInView.ts';
 
 // Unstyled by design: the component carries no paint of its own. Ink
 // follows `color` (currentColor) and hosts theme it with:

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { CURSOR_ON } from '../Cursor/cursorIntent.ts';
 import { useIsMobile } from '../../utils/useIsMobile.ts';
 import { Arrow, Roll } from '../ButtonParts.tsx';
+import { paletteVars } from '../../content/projectStyle.ts';
 import './ViewMore.css';
 
 // ViewMore — skeleton port of experiments/view-more/index.html.
@@ -231,11 +232,7 @@ export function ViewMore({ items, zoneRef, eager = false }: ViewMoreProps) {
                   }}
                   data-cursor={item.title}
                   data-cursor-font={item.font}
-                  style={
-                    item.colors
-                      ? ({ '--pl': item.colors.light, '--pd': item.colors.dark } as CSSProperties)
-                      : undefined
-                  }
+                  style={item.colors ? paletteVars(item.colors) : undefined}
                 >
                   <picture>
                     {item.srcSetAvif && <source type="image/avif" srcSet={item.srcSetAvif} sizes={THUMB_SIZES} />}

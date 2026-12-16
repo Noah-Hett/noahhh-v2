@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type MouseEvent } from 'react';
-import { useInView } from '../ExperienceDiagram/useInView.ts';
+import { useInView } from '../../utils/useInView.ts';
 import { Arrow, Roll } from '../ButtonParts.tsx';
 import './ContactSection.css';
 

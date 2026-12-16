@@ -14,12 +14,14 @@ export interface RollProps {
   confirm?: boolean;
   /** Anchor to the right, so a longer copy grows leftward (row hints). */
   end?: boolean;
+  /** Visual-only label (e.g. initials); the control names itself another way. */
+  decorative?: boolean;
 }
 
-export function Roll({ text, copy = text, confirm = false, end = false }: RollProps) {
+export function Roll({ text, copy = text, confirm = false, end = false, decorative = false }: RollProps) {
   const cls = `btn-roll${confirm ? ' btn-roll--confirm' : ''}${end ? ' btn-roll--end' : ''}`;
   return (
-    <span className={cls}>
+    <span className={cls} aria-hidden={decorative || undefined}>
       <span className="btn-roll-track">
         {text}
         <span className="btn-roll-copy" aria-hidden="true">

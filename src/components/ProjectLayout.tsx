@@ -110,13 +110,18 @@ export default function ProjectLayout({
                 <li>Me</li>
                 {meta.collaborators.map((c) => (
                   <li key={c.name} title={c.name}>
+                    {/* Initials are visual only: assistive tech gets the
+                        full name (aria-label isn't read on a plain span). */}
                     {c.url ? (
                       <a className="btn-line" href={c.url} target="_blank" rel="noreferrer">
-                        <Roll text={collaboratorInitials(c)} />
+                        <Roll text={collaboratorInitials(c)} decorative />
                         <span className="visually-hidden">{c.name} (opens in new tab) ↗</span>
                       </a>
                     ) : (
-                      <span aria-label={c.name}>{collaboratorInitials(c)}</span>
+                      <span>
+                        <span aria-hidden="true">{collaboratorInitials(c)}</span>
+                        <span className="visually-hidden">{c.name}</span>
+                      </span>
                     )}
                   </li>
                 ))}

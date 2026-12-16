@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { paletteVars } from '../../content/projectStyle.ts';
 import './FeaturedCard.css';
 import { useLazyVideo, useWideViewport } from '../../utils/useLazyVideo.ts';
 import { viewTimeline } from '../../utils/scrollTimeline.ts';
@@ -362,7 +363,7 @@ export function FeaturedCard({
               tabIndex={-1}
               aria-hidden="true"
               data-cursor="arrow"
-              style={colors ? ({ '--pl': colors.light, '--pd': colors.dark } as CSSProperties) : undefined}
+              style={colors ? paletteVars(colors) : undefined}
             />
           )}
         </div>

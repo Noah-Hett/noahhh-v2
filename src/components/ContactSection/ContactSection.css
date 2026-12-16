@@ -110,7 +110,7 @@
 .contact .rv-inner {
   display: block;
   transform: translateY(120%);
-  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 1s var(--ease-out-expo);
 }
 
 .contact.in .rv-inner {
@@ -155,7 +155,7 @@
 .contact-field label {
   font: inherit;
   /* Muted at every width, so the typed text leads. */
-  color: var(--text-muted);
+  color: var(--text-muted-small);
 }
 
 /* Clean skin: no boxed web-default inputs — transparent fields with a
@@ -182,16 +182,14 @@
   color: color-mix(in srgb, currentColor 45%, transparent);
 }
 
+/* Focus: the line goes full ink and 2px thick. The extra pixel is a
+   box-shadow under the 1px border, so focus never shifts layout. One rule
+   for :focus, since fields show focus for mouse and keyboard alike. */
 .contact-field input:focus,
 .contact-field textarea:focus {
   outline: none;
-  border-bottom-color: var(--text-primary);
-}
-
-.contact-field input:focus-visible,
-.contact-field textarea:focus-visible {
-  outline: none;
-  border-bottom-color: var(--text-primary);
+  border-bottom-color: currentColor;
+  box-shadow: 0 1px 0 0 currentColor;
 }
 
 /* Send: the shared boxed button, right-aligned clear of the fields. */
