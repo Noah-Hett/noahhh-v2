@@ -404,13 +404,18 @@ export default function Home() {
     <main className={introIn ? 'home intro-in' : 'home intro-pending'}>
       <title>Noah Hett</title>
       <section className="hero" aria-label="About" data-cursor-zone>
+        {/* The page's h1 for heading navigation; the visible name is in the sentence below. */}
+        <h1 className="sr-only">Noah Hett</h1>
         <DotGrid gap={48} />
         <div className="hero-art" ref={artRef}>
           <HeroArt className="hero-art-svg" />
         </div>
         <div className="hero-grid">
           <div className="hero-copy" ref={copyRef}>
-            <p className="rv hero-lead" aria-label={HERO_LEAD}>
+            {/* aria-label isn't read on a <p>, and the animated words are aria-hidden, so screen readers get
+                a hidden plain copy of the sentence instead. */}
+            <p className="rv hero-lead">
+              <span className="sr-only">{HERO_LEAD}</span>
               <span className="hero-lead-words" aria-hidden="true">
                 {HERO_LEAD_WORDS.map((w, i) => (
                   <Fragment key={`${w}-${i}`}>

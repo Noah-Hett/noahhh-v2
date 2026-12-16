@@ -362,7 +362,7 @@ export default function Projects() {
   return (
     <main className="page page-projects pw">
       <title>All work</title>
-      <h1 className="pw-sr">All projects</h1>
+      <h1 className="pw-sr">All work</h1>
       <div className="pw-controls">
         <ChoiceGroup className="pw-toggle" label="View" options={VIEW_OPTIONS} value={view} onChange={setView} />
         <div className="pw-filters">
