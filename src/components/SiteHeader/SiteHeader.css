@@ -488,8 +488,13 @@
     transition: transform 0.32s cubic-bezier(0.55, 0.06, 0.68, 0.19);
   }
 
+  /* Focus: a 2px underline that stays once the label roll has landed
+     (the roll alone ends looking like the resting state). It sits in the
+     link's 6px bottom padding, inside the reveal mask. */
   .overlay-mask > a:focus-visible {
     outline: none;
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
   }
 
   .overlay-mask > a:focus-visible .btn-roll-track {
