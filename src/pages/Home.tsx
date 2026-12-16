@@ -7,7 +7,7 @@ import { documentScrollTimeline, scrollRamp } from '../utils/scrollTimeline.ts';
 import { useProjectFonts } from '../components/blocks/useProjectChrome.ts';
 import { ViewMore, type ViewMoreItem } from '../components/ViewMore/ViewMore.tsx';
 import { ExperienceDiagram } from '../components/ExperienceDiagram/ExperienceDiagram.tsx';
-import { useInView } from '../components/ExperienceDiagram/useInView.ts';
+import { useInView } from '../utils/useInView.ts';
 import { DotGrid } from '../components/DotGrid/DotGrid.tsx';
 import ShrinkReveal from '../components/ShrinkReveal/ShrinkReveal.tsx';
 import ContactSection from '../components/ContactSection/ContactSection.tsx';

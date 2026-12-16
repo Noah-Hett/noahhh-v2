@@ -12,7 +12,7 @@ import { Link } from 'react-router-dom';
 import { Arrow, Roll } from '../ButtonParts.tsx';
 import Dotted from '../Dotted.tsx';
 import type { Project } from '../../content/projects.ts';
-import { useInView } from '../ExperienceDiagram/useInView.ts';
+import { useInView } from '../../utils/useInView.ts';
 import type { VarStyle } from '../blocks/cssVars.ts';
 import {
   DISCIPLINE,

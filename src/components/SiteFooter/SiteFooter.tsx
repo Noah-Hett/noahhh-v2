@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MorphWord, type MorphFont } from './morph/morphWord';
-import { useInView } from '../ExperienceDiagram/useInView.ts';
+import { useInView } from '../../utils/useInView.ts';
 import { Arrow, Roll } from '../ButtonParts.tsx';
 import './SiteFooter.css';
 
