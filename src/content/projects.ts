@@ -157,8 +157,22 @@ export interface BodyGroup {
 
 export type ProjectGroup = ChallengeGroup | BodyGroup;
 
+/** Every Project's slug. A closed union, so lookup tables keyed by slug
+    (showcaseContent.ts) fail to compile on a typo or a missing entry. */
+export const PROJECT_SLUGS = [
+  'ic-hack-26',
+  'gizmophone',
+  'busk-radio',
+  'panelcal',
+  'bietub',
+  'icrs',
+  'thermes',
+  'mauve',
+] as const;
+export type ProjectSlug = (typeof PROJECT_SLUGS)[number];
+
 export interface Project {
-  slug: string;
+  slug: ProjectSlug;
   title: string;
   tags: string[];
   selected: boolean;
