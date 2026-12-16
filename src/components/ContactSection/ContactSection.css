@@ -155,7 +155,7 @@
 .contact-field label {
   font: inherit;
   /* Muted at every width, so the typed text leads. */
-  color: var(--text-muted);
+  color: var(--text-muted-small);
 }
 
 /* Clean skin: no boxed web-default inputs — transparent fields with a

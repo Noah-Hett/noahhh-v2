@@ -52,9 +52,9 @@ function mode(dark: boolean) {
   return { onto };
 }
 
-// WCAG 2.2 AA, 1.4.3: 4.5:1 for normal-size text. Muted ink is used for small labels (form, filters, list
-// details, NotFound, the skills strip), so it has to meet the small-text bar, not the 3:1 large-text one.
+// WCAG 2.2 AA, 1.4.3: 4.5:1 for normal-size text, 3:1 for large text (24px+, or 18.66px+ bold).
 const AA_SMALL = 4.5;
+const AA_LARGE = 3;
 
 describe.each([
   ['light', false],
@@ -62,8 +62,15 @@ describe.each([
 ])('%s mode', (_name, dark) => {
   const { onto } = mode(dark);
 
-  it.each(['--surface-page', '--surface-wash'])('muted text meets AA on %s', (bg) => {
-    expect(onto('--text-muted', bg)).toBeGreaterThanOrEqual(AA_SMALL);
+  // Small muted labels (form, filters, list details, LONDON, the skills strip) sit on both surfaces.
+  it.each(['--surface-page', '--surface-wash'])('small muted text meets AA on %s', (bg) => {
+    expect(onto('--text-muted-small', bg)).toBeGreaterThanOrEqual(AA_SMALL);
+  });
+
+  // Display-size muted type (the WORK and section titles) sits on the wash. The 404 numerals are
+  // decorative (aria-hidden, the h1 says it), so they're exempt.
+  it('display muted text meets AA for large text on --surface-wash', () => {
+    expect(onto('--text-muted', '--surface-wash')).toBeGreaterThanOrEqual(AA_LARGE);
   });
 
   it.each(['--surface-page', '--surface-wash'])('primary text meets AA on %s', (bg) => {

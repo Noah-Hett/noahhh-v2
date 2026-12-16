@@ -151,7 +151,7 @@
   font-size: 0.85rem;
   /* The shared muted ink, not currentColor at 55% opacity: that was
      3.2:1 in light mode, under AA for this small text. */
-  color: var(--text-muted);
+  color: var(--text-muted-small);
   white-space: nowrap;
 }
 

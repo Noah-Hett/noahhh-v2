@@ -46,7 +46,7 @@
   align-items: baseline;
   gap: 14px;
 }
-.pw-filter-label { color: var(--text-muted); }
+.pw-filter-label { color: var(--text-muted-small); }
 .pw-filter .choice {
   flex-wrap: wrap;
   gap: 6px 24px;
@@ -250,7 +250,7 @@
   padding: 0.5em 0 0.25em;
   font-size: clamp(0.95rem, 1.05vw, 1.25rem);
   line-height: 1.2;
-  color: var(--text-muted);
+  color: var(--text-muted-small);
   transition: color 0.9s var(--ease-out-expo);
   transition-delay: 0.15s;
 }

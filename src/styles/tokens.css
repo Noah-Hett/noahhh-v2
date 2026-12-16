@@ -36,13 +36,17 @@
      faint ink in dark. */
   --cursor-dot: #ffffff;
   --cursor-dot-opacity: 1;
-  /* Reduced-contrast ink (LONDON, WORK title, and small labels: form,
-     filters, list details, NotFound, skills strip): the primary ink mixed
-     toward transparent, so it follows light/dark with no new hex. Light
-     mode needs 70% to clear WCAG AA 4.5:1 for small text on the page
-     colour (50% was 2.85:1); dark keeps 50%, which already passes.
-     Checked by src/styles/tokens.test.ts. */
-  --text-muted: color-mix(in srgb, var(--text-primary) 70%, transparent);
+  /* Reduced-contrast ink, mixed from the primary ink toward transparent
+     so it follows light/dark with no new hex. Two strengths:
+     - --text-muted: display-size type (WORK and section titles, 404
+       numerals) at half strength, as designed. Large text needs 3:1,
+       which it clears on the wash.
+     - --text-muted-small: small labels (form, filters, list details,
+       LONDON, skills strip). Light mode needs 70% to clear WCAG AA 4.5:1
+       on the page colour (50% was 2.85:1); dark mode's 50% already passes.
+     Both checked by src/styles/tokens.test.ts. */
+  --text-muted: color-mix(in srgb, var(--text-primary) 50%, transparent);
+  --text-muted-small: color-mix(in srgb, var(--text-primary) 70%, transparent);
 
   /* Artwork ink — line-art SVG + DotGrid dots. White on light, clay on
      dark: always a whisper above the page canvas in both modes. */
@@ -124,7 +128,7 @@
     --surface-wash: #141414;
     --text-primary: #ffffff;
     --text-secondary: #ffffff;
-    --text-muted: color-mix(in srgb, var(--text-primary) 50%, transparent);
+    --text-muted-small: color-mix(in srgb, var(--text-primary) 50%, transparent);
     --artwork: var(--clay-bg);
     --cursor-dot: var(--text-primary);
     --cursor-dot-opacity: 0.45;

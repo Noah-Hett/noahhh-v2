@@ -28,6 +28,8 @@ for (const scheme of ['light', 'dark'] as const) {
         .withRules(['color-contrast'])
         .exclude('.fc-themed')
         .exclude('.pw-cap')
+        // The 404 numerals are decoration (aria-hidden; the h1 states the error), exempt under 1.4.3.
+        .exclude('.nf-code')
         .analyze();
       const nodes = violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(' ')}: ${n.any[0]?.message}`));
       expect(nodes).toEqual([]);

@@ -161,7 +161,7 @@
 }
 
 .hero-copy .rv-london {
-  color: var(--text-muted);
+  color: var(--text-muted-small);
 }
 
 /* Adaptable word wave: the lead sentence is split into per-word masks in
