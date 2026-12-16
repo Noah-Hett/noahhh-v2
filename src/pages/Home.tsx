@@ -8,6 +8,7 @@ import { useProjectFonts } from '../components/blocks/useProjectChrome.ts';
 import { ViewMore, type ViewMoreItem } from '../components/ViewMore/ViewMore.tsx';
 import { ExperienceDiagram } from '../components/ExperienceDiagram/ExperienceDiagram.tsx';
 import { useInView } from '../utils/useInView.ts';
+import { useReachedOnce } from '../utils/useReachedOnce.ts';
 import { DotGrid } from '../components/DotGrid/DotGrid.tsx';
 import ShrinkReveal from '../components/ShrinkReveal/ShrinkReveal.tsx';
 import ContactSection from '../components/ContactSection/ContactSection.tsx';
@@ -220,7 +221,7 @@ export default function Home() {
   // final. Watches the card list (not the WORK section, whose top is
   // within a screen of the fold on desktop) with a half-screen lead.
   const cardsRef = useRef<HTMLDivElement>(null);
-  const [workNear, setWorkNear] = useState(false);
+  const workNear = useReachedOnce(cardsRef, '50% 0px');
   useEffect(() => {
     if (!settled) return;
     // The featured cards' faces only; the rest wait for the sections
@@ -231,19 +232,6 @@ export default function Home() {
     // `selected` is derived from the static manifest; settle runs once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settled]);
-  useEffect(() => {
-    const work = cardsRef.current;
-    if (!work || workNear) return;
-    if (!('IntersectionObserver' in window)) {
-      setWorkNear(true);
-      return;
-    }
-    const obs = new IntersectionObserver(([e]) => e.isIntersecting && setWorkNear(true), {
-      rootMargin: '50% 0px',
-    });
-    obs.observe(work);
-    return () => obs.disconnect();
-  }, [workNear]);
   useProjectFonts(workNear ? selected : undefined);
 
   // Every other Project's face (Recent titles, Fields and collage labels)
@@ -251,20 +239,7 @@ export default function Home() {
   // screen and a half, so a visitor who stops at the top never downloads
   // them (~300 KB of full font files).
   const restRef = useRef<HTMLDivElement>(null);
-  const [restNear, setRestNear] = useState(false);
-  useEffect(() => {
-    const el = restRef.current;
-    if (!el || restNear) return;
-    if (!('IntersectionObserver' in window)) {
-      setRestNear(true);
-      return;
-    }
-    const obs = new IntersectionObserver(([e]) => e.isIntersecting && setRestNear(true), {
-      rootMargin: '0px 0px 150% 0px',
-    });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [restNear]);
+  const restNear = useReachedOnce(restRef, '0px 0px 150% 0px');
   useProjectFonts(restNear ? REST : undefined);
 
   // Intro gate: on a cold first visit the browser is still compiling the
