@@ -77,6 +77,32 @@
   .fc-meta { grid-area: meta; margin: 10px 0 0; }
   .fc-children { grid-area: cta; margin-top: 18px; }
 }
+/* Phones: the button shrinks to its arrow in a small box across from the
+   title, so the card loses a whole row. The "View project" label stays
+   for screen readers (visually hidden, not removed). */
+@media (max-width: 599px) {
+  .fc-copy {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'title cta' 'meta meta' 'desc desc';
+    column-gap: 16px;
+  }
+  .fc-children { margin: 0; align-self: center; }
+  /* As tall as the title's type (its font-size: 2.25rem at phone widths),
+     a little wider so it stays an easy tap. */
+  .fc-open.btn-box {
+    width: 3.25rem;
+    height: 2.25rem;
+    padding: 0;
+  }
+  .fc-open .btn-roll {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 @media (min-width: 600px) and (max-width: 860px) {
   /* Two columns, two rows: title | tags, then sentence | button. The tags
      sit on the title's baseline; the button starts level with the

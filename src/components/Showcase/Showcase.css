@@ -187,7 +187,9 @@
 }
 
 @media (max-width: 600px) {
-  .sc-recent { --card-w: min(78%, calc((74svh - 8rem) * 0.8)); }
+  /* Phones: a little under three quarters of the width, and never so
+     tall that a card takes over a narrow, tall screen. */
+  .sc-recent { --card-w: min(68%, calc((62svh - 8rem) * 0.8), 300px); }
 }
 
 /* ============================================================ Fields */
