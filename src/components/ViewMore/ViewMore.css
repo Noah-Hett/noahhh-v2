@@ -5,7 +5,8 @@
 .dock-panel {
   background: transparent;
   color: var(--text-primary);
-  margin-top: clamp(72px, 4.762vw, 110px);
+  /* Same section spacing as the rest of WORK (Showcase.css .sc). */
+  margin-top: clamp(140px, 9.5vw, 240px);
   /* No bottom padding: the work band's own bottom gutter frames the
      collage (pages/Home.css .work). */
   padding: clamp(20px, 3vw, 36px) 0 0;
@@ -36,6 +37,11 @@
   color: inherit;
   text-decoration: none;
 }
+/* Links, but only clickable once the cursor label is up on them
+   (ViewMore.tsx): plain arrow until then. */
+.dock-cell { cursor: default; -webkit-user-drag: none; }
+.dock-cell[data-cursor-on] { cursor: pointer; }
+.dock-cell:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
 
 .dock-thumb {
   display: block;

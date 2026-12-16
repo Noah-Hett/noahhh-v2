@@ -149,9 +149,16 @@
 }
 
 .xd-skills-track > span::after {
-  content: '·';
-  padding-left: 1.5rem;
-  opacity: 0.6;
+  /* The site's dot (styles/separator.css), drawn so it reads. */
+  content: '';
+  display: inline-block;
+  width: max(3.5px, 0.24em);
+  height: max(3.5px, 0.24em);
+  margin-left: 1.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+  transform: translateY(-0.06em);
 }
 
 @keyframes xd-skills-scroll {

@@ -13,6 +13,8 @@ import ShrinkReveal from '../components/ShrinkReveal/ShrinkReveal.tsx';
 import ContactSection from '../components/ContactSection/ContactSection.tsx';
 import HeroArt from '../components/HeroArt/HeroArt.tsx';
 import { Arrow, Roll } from '../components/ButtonParts.tsx';
+import { Fields, RecentShelf } from '../components/Showcase/Showcase.tsx';
+import { DISCIPLINE, newestFirst } from '../components/Showcase/showcaseContent.ts';
 import './Home.css';
 
 // DotGrid ink resolves live from the --artwork token inside the component
@@ -108,7 +110,15 @@ const COLLAGE_PICKS: string[] = [
 function projectImages(p: Project): ViewMoreItem[] {
   const out: ViewMoreItem[] = [];
   const add = (img: { src: string; width: number; height: number }) => {
-    out.push({ slug: p.slug, title: p.title, src: img.src, width: img.width, height: img.height });
+    out.push({
+      slug: p.slug,
+      title: p.title,
+      src: img.src,
+      width: img.width,
+      height: img.height,
+      colors: p.colors,
+      font: projectTitleStyle(p).fontFamily,
+    });
   };
   if (p.cover.kind === 'image') add(p.cover);
   for (const g of p.groups) {
@@ -148,6 +158,13 @@ function collageItems(list: Project[], picks: string[]): ViewMoreItem[] {
 }
 
 const COLLAGE = collageItems(projects, COLLAGE_PICKS);
+
+// Tiles in the Recent shelf (4 columns on desktop).
+const RECENT_COUNT = 4;
+// Recent shelf: the newest Projects not already featured above it.
+const RECENT = newestFirst(projects.filter((p) => !p.selected)).slice(0, RECENT_COUNT);
+// Projects not featured: their faces load later (restNear in Home).
+const REST = projects.filter((p) => !p.selected);
 
 // Card copy is the first sentence of the challenge summary — the full
 // brief lives on the Project page. Splits on terminal punctuation followed
@@ -210,6 +227,8 @@ export default function Home() {
   const [workNear, setWorkNear] = useState(false);
   useEffect(() => {
     if (!settled) return;
+    // The featured cards' faces only; the rest wait for the sections
+    // below them (restNear).
     selected.forEach((p) => {
       if (p.font.src) fetch(p.font.src, { priority: 'low' } as RequestInit).catch(() => undefined);
     });
@@ -230,6 +249,27 @@ export default function Home() {
     return () => obs.disconnect();
   }, [workNear]);
   useProjectFonts(workNear ? selected : undefined);
+
+  // Every other Project's face (Recent titles, Fields and collage labels)
+  // loads only once the sections under the featured cards come within a
+  // screen and a half, so a visitor who stops at the top never downloads
+  // them (~300 KB of full font files).
+  const restRef = useRef<HTMLDivElement>(null);
+  const [restNear, setRestNear] = useState(false);
+  useEffect(() => {
+    const el = restRef.current;
+    if (!el || restNear) return;
+    if (!('IntersectionObserver' in window)) {
+      setRestNear(true);
+      return;
+    }
+    const obs = new IntersectionObserver(([e]) => e.isIntersecting && setRestNear(true), {
+      rootMargin: '0px 0px 150% 0px',
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [restNear]);
+  useProjectFonts(restNear ? REST : undefined);
 
   // Intro gate: on a cold first visit the browser is still compiling the
   // bundle and fetching the body face + portrait when the page mounts, and
@@ -363,7 +403,7 @@ export default function Home() {
   return (
     <main className={introIn ? 'home intro-in' : 'home intro-pending'}>
       <title>Noah Hett</title>
-      <section className="hero" aria-label="About">
+      <section className="hero" aria-label="About" data-cursor-zone>
         <DotGrid gap={48} />
         <div className="hero-art" ref={artRef}>
           <HeroArt className="hero-art-svg" />
@@ -423,7 +463,7 @@ export default function Home() {
       <div className="transition-band" aria-hidden="true" data-header-wash="lower-half" />
 
       <ShrinkReveal>
-          <section className="work" aria-label="Selected projects" ref={workRef} data-header-wash>
+          <section className="work" aria-label="Selected projects" ref={workRef} data-header-wash data-cursor-zone>
             <h2>WORK</h2>
             <div className="work-list" ref={cardsRef}>
               {selected.map((p) => (
@@ -454,8 +494,10 @@ export default function Home() {
                   colors={p.colors}
                   titleStyle={projectTitleStyle(p)}
                   titleTexture={p.font.texture}
+                  mediaHref={`/project/${p.slug}`}
                   title={p.title}
                   description={firstSentence(challengeOf(p).summary)}
+                  meta={DISCIPLINE[p.slug]}
                 >
                   <Link className="fc-open btn-box" to={`/project/${p.slug}`}>
                     <Roll text="View project" />
@@ -465,6 +507,10 @@ export default function Home() {
                 </FeaturedCard>
               ))}
             </div>
+            {/* Marks where the sections below the cards start (restNear). */}
+            <div ref={restRef} aria-hidden="true" />
+            <RecentShelf items={RECENT} />
+            <Fields />
             <ViewMore items={COLLAGE} zoneRef={workRef} eager={settled} />
           </section>
         </ShrinkReveal>

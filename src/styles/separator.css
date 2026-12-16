@@ -1,0 +1,18 @@
+/* The dot between items in a line ("Electronics · Interaction"): a drawn
+   circle, not the typed middle dot, so it reads at every size and in
+   every face, with real space either side. Scales with the text. Used by
+   components/Dotted.tsx and the featured card tags; the Experience skills
+   ticker draws the same dot in a ::after (ExperienceDiagram.css), so keep
+   the two in step. */
+.dot-sep {
+  display: inline-block;
+  width: max(3.5px, 0.24em);
+  height: max(3.5px, 0.24em);
+  margin: 0 0.6em;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+  /* Optical centre: middle sits on the x-height, a touch under the
+     cap-height line the eye expects. */
+  transform: translateY(-0.06em);
+}

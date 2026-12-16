@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import './FeaturedCard.css';
 import { useLazyVideo, useWideViewport } from '../../utils/useLazyVideo.ts';
 import { viewTimeline } from '../../utils/scrollTimeline.ts';
@@ -47,6 +48,9 @@ export type FeaturedCardProps = {
   description: string;
   meta?: string[];
   children?: ReactNode;
+  /** Makes the media clickable (mouse only: the card's own button is the
+      keyboard / screen-reader route), with an arrow cursor label. */
+  mediaHref?: string;
 };
 
 const hang = 0.4, hold = 0.8, s1End = 0.45, s2Start = 0.35;
@@ -80,6 +84,7 @@ export function FeaturedCard({
   description,
   meta,
   children,
+  mediaHref,
 }: FeaturedCardProps) {
   const prefersReduced =
     typeof window !== 'undefined' &&
@@ -350,6 +355,16 @@ export function FeaturedCard({
               />
             )}
           </div>
+          {mediaHref && (
+            <Link
+              to={mediaHref}
+              className="fc-media-link"
+              tabIndex={-1}
+              aria-hidden="true"
+              data-cursor="arrow"
+              style={colors ? ({ '--pl': colors.light, '--pd': colors.dark } as CSSProperties) : undefined}
+            />
+          )}
         </div>
         <div ref={copyRef} className="fc-copy">
           <h3 style={titleStyle}>
@@ -366,12 +381,17 @@ export function FeaturedCard({
             <span className="rv-inner">{description}</span>
           </p>
           {meta && (
-            <div className="fc-meta rv rv-d3">
-              <span className="rv-inner" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {meta.map((m) => (
-                  <span key={m}>{m}</span>
-                ))}
-              </span>
+            // Each tag rises on its own beat after the description; the dot
+            // travels with the tag it leads.
+            <div className="fc-meta">
+              {meta.map((m, i) => (
+                <span key={m} className="rv">
+                  <span className="rv-inner" style={{ transitionDelay: `${(0.24 + i * 0.1).toFixed(2)}s` }}>
+                    {i > 0 && <span className="dot-sep" aria-hidden="true" />}
+                    {m}
+                  </span>
+                </span>
+              ))}
             </div>
           )}
           {children && (

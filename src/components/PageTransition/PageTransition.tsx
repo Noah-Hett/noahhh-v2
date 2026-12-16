@@ -48,6 +48,12 @@ interface PageTransitionProps {
   children: (displayLocation: Location, active: boolean) => ReactNode;
 }
 
+// Same page, new query (All work's ?d= filter): an in-page control, not
+// a page change — no sweep, scroll stays put.
+function isSearchOnly(a: Location, b: Location): boolean {
+  return a.pathname === b.pathname && a.search !== b.search;
+}
+
 function isHashOnly(a: Location, b: Location): boolean {
   return a.pathname === b.pathname && a.search === b.search && a.hash !== b.hash;
 }
@@ -185,6 +191,11 @@ export default function PageTransition({ location, action, preload, children }: 
     }
     // Remember where the outgoing page was before leaving it.
     positionsRef.current.set(displayRef.current.key, window.scrollY);
+    if (isSearchOnly(location, displayRef.current)) {
+      displayRef.current = location;
+      setDisplayLocation(location);
+      return;
+    }
     // Hash-only moves land immediately. Adding a hash belongs to
     // ScrollManager (element scroll); removing one restores like a swap.
     if (isHashOnly(location, displayRef.current)) {

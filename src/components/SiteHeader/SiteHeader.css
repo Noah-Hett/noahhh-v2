@@ -20,7 +20,10 @@
 .site-nav-list {
   display: flex;
   align-items: baseline;
-  gap: clamp(32px, 2.116vw, 48px);
+  /* The right-hand links spread out as the screen grows, so the bar
+     spans more of the top on big screens: ~34px at 1024, ~67 at 1440,
+     ~112 at 2000, ~157 at 2560. */
+  gap: clamp(32px, calc(8vw - 48px), 200px);
   list-style: none;
   margin: 0;
   padding: 0;

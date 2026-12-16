@@ -1,5 +1,6 @@
 // Single source of truth for all Projects (ADR-0002).
-// Home "Selected" = selected === true (exactly 3).
+// Home featured cards = selected === true. Video covers only (the card
+// is built around motion); photo Projects show in the Recent shelf.
 // Bodies are per-slug group lists, rendered inside ProjectLayout.
 
 export type ProjectBlock =
@@ -95,7 +96,7 @@ export type ProjectCover =
       /** All Projects thumbnail when it should differ from the hero.
           Local poster (AVIF with a same-named .webp twin). Falls back to
           the cover `src`. */
-      card?: { src: string; width: number; height: number };
+      card?: { src: string; width: number; height: number; srcSet?: { src: string; width: number }[] };
       /** All Projects tile as a silent loop instead (wins over `card`):
           a transparent device recording shown on the Project wash. `src`
           VP9+alpha WebM, `srcHevc` HEVC+alpha .mov for Safari (both R2),
@@ -542,7 +543,7 @@ const icHack26: Project = {
   slug: 'ic-hack-26',
   title: 'IC Hack 26',
   tags: [],
-  selected: true,
+  selected: false,
   colors: { light: '#FAD2D7', dark: '#7A1166' },
   font: {
     family: 'Junicode',
@@ -761,7 +762,7 @@ const panelcal: Project = {
       summary:
         'An embodiment of my frustration with the available solutions to calendars and task scheduling. Building something personal that adapts to my workflow and how I wanted to be able to manage my time.',
       meta: {
-        date: 'Current',
+        date: 'May 2026',
         scope: 'Web app Design + Development',
         role: 'Solo',
         collaborators: [],
@@ -1326,7 +1327,18 @@ const thermes: Project = {
       { src: '/posters/thermes/cover-2400.avif', width: 2400 },
     ],
     // All Projects shows the finished prototype; the page keeps the sketch hero.
-    card: { src: '/posters/thermes/card-800.avif', width: 4032, height: 3024 },
+    card: {
+      src: '/posters/thermes/card-800.avif',
+      width: 4032,
+      height: 3024,
+      // Same photo as the final-prototype showcase, larger sizes from R2
+      // (home Recent card, which is tall and big).
+      srcSet: [
+        { src: '/posters/thermes/card-800.avif', width: 800 },
+        { src: 'https://media.noahhh.com/thermes/finalproto-1600.avif', width: 1600 },
+        { src: 'https://media.noahhh.com/thermes/finalproto-2400.avif', width: 2400 },
+      ],
+    },
   },
   groups: [
     {

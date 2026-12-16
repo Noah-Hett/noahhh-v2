@@ -33,6 +33,8 @@
   .fc-copy { order: 0 !important; }
 }
 .fc-media-wrap { position: relative; width: 100%; height: 100%; min-height: 52vh; background: transparent; overflow: hidden; }
+/* Mouse-only click target over the media (mediaHref). */
+.fc-media-link { position: absolute; inset: 0; z-index: 1; }
 .fc-clip { position: absolute; inset: 0; width: 100%; height: 100%; will-change: clip-path; }
 .fc-clip img, .fc-clip video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .fc-clip picture { display: contents; }
@@ -50,9 +52,46 @@
 .fc-copy.in .rv-d3 .rv-inner { transition-delay: 0.24s; }
 .fc-copy.in .rv-d4 .rv-inner { transition-delay: 0.32s; }
 .fc-copy p { margin: 20px 0 0; font: inherit; color: inherit; max-width: 34ch; }
-.fc-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-.fc-meta span { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+.fc-meta { display: flex; flex-wrap: wrap; margin-top: 14px; }
+/* Tags sit side by side, each in its own mask (FeaturedCard.tsx). */
+.fc-copy .fc-meta .rv { display: inline-block; }
+/* Discipline line (Home passes DISCIPLINE[slug]): secondary, like the
+   Recent cards' line. */
+.fc-meta .rv-inner { opacity: 0.7; }
+.fc-meta span:not(.dot-sep) { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
 .fc-children { margin-top: 32px; }
+
+/* Stacked (one column of media over copy): the copy is laid out tighter.
+   Phones: one column, title, tags, sentence, button. 600-860px: see
+   below. */
+@media (max-width: 860px) {
+  .fc-copy {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas: 'title' 'meta' 'desc' 'cta';
+    align-content: start;
+    padding: clamp(20px, 3.5vw, 28px) clamp(20px, 3.5vw, 28px) clamp(24px, 4vw, 32px);
+  }
+  .fc-copy h3 { grid-area: title; }
+  .fc-copy > p { grid-area: desc; margin-top: 14px; }
+  .fc-meta { grid-area: meta; margin: 10px 0 0; }
+  .fc-children { grid-area: cta; margin-top: 18px; }
+}
+@media (min-width: 600px) and (max-width: 860px) {
+  /* Two columns, two rows: title | tags, then sentence | button. The tags
+     sit on the title's baseline; the button starts level with the
+     sentence. */
+  .fc-copy {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas: 'title meta' 'desc cta';
+    column-gap: clamp(20px, 4vw, 40px);
+    row-gap: 18px;
+  }
+  .fc-copy h3 { align-self: end; align-self: last baseline; }
+  .fc-meta { margin: 0; align-self: end; align-self: last baseline; justify-self: end; justify-content: flex-end; }
+  .fc-copy > p { margin-top: 0; align-self: start; }
+  .fc-children { margin-top: 0; align-self: start; justify-self: end; }
+}
 /* "View project" prompt: the shared boxed button (.btn-box), swapping in
    the card's own palette via --btn-ink / --btn-paper above. */
 @media (prefers-reduced-motion: reduce) {
