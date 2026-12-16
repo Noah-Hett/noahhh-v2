@@ -134,6 +134,13 @@
   animation: xd-skills-scroll 30s linear infinite;
 }
 
+/* Keyboard focus pauses it (below); this marks where focus is. Inset, as
+   the strip's overflow would clip an outer ring. */
+.xd-skills:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 .xd-skills:hover .xd-skills-track,
 .xd-skills:focus-within .xd-skills-track {
   animation-play-state: paused;

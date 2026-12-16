@@ -550,7 +550,10 @@ export default function Home() {
               </p>
               <div className="rv rv-d3">
                 <div className="rv-inner">
-                  <div className="xd-skills" aria-label="Skills">
+                  {/* Focusable so keyboard users can pause the loop (it
+                      pauses on :focus-within, like hover); a region so the
+                      Skills name is read. */}
+                  <div className="xd-skills" role="region" aria-label="Skills" tabIndex={0}>
                     <div className="xd-skills-track">
                       {SUMMARY_SKILLS.map((s) => (
                         <span key={s}>{s}</span>

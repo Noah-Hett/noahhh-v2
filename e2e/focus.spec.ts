@@ -56,3 +56,33 @@ test.describe('mobile menu', () => {
     expect(indicator).toBe(true);
   });
 });
+
+// The skills strip moves for longer than 5 s, so it must be pausable (WCAG 2.2.2). It pauses on hover and
+// focus; it must also be reachable by keyboard, and a tap must pause it on touch screens.
+async function tickerState(page: import('@playwright/test').Page) {
+  return page.locator('.xd-skills-track').evaluate((el) => getComputedStyle(el).animationPlayState);
+}
+
+test('the skills strip pauses when reached by keyboard', async ({ page, browserName }) => {
+  await page.goto('/');
+  const cv = page.locator('.exp-docs a').first();
+  await cv.scrollIntoViewIfNeeded();
+  await cv.focus();
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab');
+  await expect(page.locator('.xd-skills')).toBeFocused();
+  expect(await tickerState(page)).toBe('paused');
+});
+
+test.describe('touch', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('a tap pauses the skills strip', async ({ page }) => {
+    await page.goto('/');
+    const strip = page.locator('.xd-skills');
+    await strip.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    expect(await tickerState(page)).toBe('running');
+    await strip.tap();
+    expect(await tickerState(page)).toBe('paused');
+  });
+});
